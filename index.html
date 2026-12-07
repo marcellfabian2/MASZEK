@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>MASZEK</title>
+    <link rel="icon" type="image/png" href="/assets/image/maszek_logo.svg">
+    <script>
+        (function () {
+            var r = document.documentElement, f = '';
+            try { f = sessionStorage.getItem('maszek_pt') || ''; sessionStorage.removeItem('maszek_pt'); } catch (e) {}
+            if (f) {
+                r.classList.add('pt-arrive');
+                if (f === 'back') r.classList.add('pt-back');
+                setTimeout(function () { r.classList.add('pt-go', 'pt-done'); }, 4000);
+            }
+        })();
+        document.documentElement.classList.add('js');
+        if (!document.documentElement.classList.contains('pt-arrive')) {
+            document.documentElement.classList.add('is-covered');
+        }
+        setTimeout(function () {
+            if (!document.documentElement.classList.contains('js-ready')) {
+                document.documentElement.classList.remove('js', 'is-covered');
+            }
+        }, 3000);
+    </script>
+    <style>#root { display: contents; }</style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/main-index.jsx"></script>
+</body>
+</html>

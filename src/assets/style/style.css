@@ -1167,6 +1167,10 @@ html.is-covered .preview-card{
     translate: 0 0;
 }
 
+.ofhidden{
+    overflow: hidden;
+}
+
 .modal.is-open [data-m]{
     animation: reveal-up 0.8s var(--ease-out) calc(0.15s + var(--m, 0) * 0.06s) backwards;
 }

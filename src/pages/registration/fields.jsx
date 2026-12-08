@@ -3,12 +3,12 @@
 // - useShake: a hibás mezőt megrázó animáció újraindítása
 // - useField: egy mező teljes életciklusa: olvasás, ellenőrzés (check), formázás (format),
 // állapot-osztályok (is-valid / is-invalid), figyelmeztetés és hibaüzenet kirajzolása
-import React from 'react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import React from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
-export const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const canHover = window.matchMedia('(hover: hover)').matches;
+export const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const canHover = window.matchMedia("(hover: hover)").matches;
 export const wait = function (ms) { return new Promise(function (r) { setTimeout(r, reduceMotion ? 0 : ms); }); };
 
 //A mezők nyilvántartása: { azonosító: mező-objektum }
@@ -37,7 +37,7 @@ function evaluate(f) {
     if (!r) {
         return { ok: true };
     }
-    if (typeof r === 'object') {
+    if (typeof r === "object") {
         return { ok: true, text: r.text, warn: !!r.warn };
     }
     return { ok: false, msg: r };
@@ -47,7 +47,7 @@ function evaluate(f) {
 export function useField(id, opts) {
     const inputRef = useRef(null);
     const wrapRef = useRef(null);
-    const [ui, setUi] = useState({ status: 'init', text: '', warn: false, showOk: false });
+    const [ui, setUi] = useState({ status: "init", text: "", warn: false, showOk: false });
     const [shaking, shake] = useShake(wrapRef);
     const holder = useRef(null);
 
@@ -63,12 +63,12 @@ export function useField(id, opts) {
     f.paint = function (state, text, warn) {
         setUi(function (prev) {
             const out = { status: state, text: prev.text, warn: false, showOk: false };
-            if (state === 'valid' && text && warn) {
+            if (state === "valid" && text && warn) {
                 out.warn = true;
             }
-            if (state === 'invalid') {
+            if (state === "invalid") {
                 out.text = text;
-            } else if (state === 'valid' && text) {
+            } else if (state === "valid" && text) {
                 out.text = text;
                 out.showOk = !warn;
             }
@@ -78,18 +78,18 @@ export function useField(id, opts) {
     f.update = function (force) {
         const res = evaluate(f);
         if (res.ok) {
-            f.paint(f.opts.quiet ? 'neutral' : 'valid', res.text, res.warn);
+            f.paint(f.opts.quiet ? "neutral" : "valid", res.text, res.warn);
         } else if (force || f.touched) {
-            f.paint('invalid', res.msg);
+            f.paint("invalid", res.msg);
         } else {
-            f.paint('neutral');
+            f.paint("neutral");
         }
         return res.ok;
     };
     f.reset = function () {
         f.touched = false;
         f.dirty = false;
-        f.paint('neutral');
+        f.paint("neutral");
     };
     f.onInput = function () {
         f.dirty = true;
@@ -97,7 +97,7 @@ export function useField(id, opts) {
             f.touched = true;
         }
         if (f.opts.format) {
-            f.opts.format(f.input, 'input');
+            f.opts.format(f.input, "input");
         }
         f.update(false);
         if (f.opts.onInput) {
@@ -106,7 +106,7 @@ export function useField(id, opts) {
     };
     f.onBlur = function () {
         if (f.opts.format) {
-            f.opts.format(f.input, 'blur');
+            f.opts.format(f.input, "blur");
         }
         if (f.dirty || f.input.value) {
             f.touched = true;
@@ -129,20 +129,20 @@ export function useField(id, opts) {
     }, [id, f]);
 
     //A kirajzoláshoz szükséges értékek: üzenet azonosító, hiba-e, a wrapper osztályai
-    const msgId = id + '-msg';
-    const invalid = ui.status === 'invalid';
+    const msgId = id + "-msg";
+    const invalid = ui.status === "invalid";
     const cls = [
-        ui.status === 'valid' && 'is-valid',
-        invalid && 'is-invalid',
-        ui.status === 'valid' && ui.text && ui.warn && 'show-warn',
-        ui.showOk && 'show-ok',
-        shaking && 'shake'
+        ui.status === "valid" && "is-valid",
+        invalid && "is-invalid",
+        ui.status === "valid" && ui.text && ui.warn && "show-warn",
+        ui.showOk && "show-ok",
+        shaking && "shake"
     ].filter(Boolean);
 
     f.wrapProps = function (extra, style, more) {
         return {
-            className: ['field'].concat(extra ? extra.split(' ') : [], more || [], cls).filter(Boolean).join(' '),
-            'data-field': id,
+            className: ["field"].concat(extra ? extra.split(" ") : [], more || [], cls).filter(Boolean).join(" "),
+            "data-field": id,
             ref: wrapRef,
             style: style
         };
@@ -150,8 +150,8 @@ export function useField(id, opts) {
     f.inputProps = {
         id: id,
         ref: inputRef,
-        'aria-describedby': msgId,
-        'aria-invalid': invalid ? 'true' : (ui.status === 'init' ? undefined : 'false'),
+        "aria-describedby": msgId,
+        "aria-invalid": invalid ? "true" : (ui.status === "init" ? undefined : "false"),
         onInput: f.onInput,
         onBlur: f.onBlur
     };

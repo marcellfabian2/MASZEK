@@ -5,40 +5,40 @@
 //  4. Fiók - felhasználónév, jelszó (erősségmérővel és szabálylistával)
 //Minden mező a fields.jsx useField hookjával él (ellenőrzés, hibaüzenet, rázás)
 //Beküldéskor elmenti a felhasználót (storage.js), sikeres képernyőt és konfettit mutat, majd átvisz a belépéshez a most létrehozott adatokkal kitöltve
-import React from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { goClick } from '../../shared/transition.js';
-import { useField, useShake, fields, wait, reduceMotion, canHover } from './fields.jsx';
-import { Eye, usePasswordToggle } from './Eye.jsx';
-import { findUser, loadUsers, saveUsers } from './storage.js';
+import React from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { goClick } from "../../shared/transition.js";
+import { useField, useShake, fields, wait, reduceMotion, canHover } from "./fields.jsx";
+import { Eye, usePasswordToggle } from "./Eye.jsx";
+import { findUser, loadUsers, saveUsers } from "./storage.js";
 import {
     checkFullName, checkBirth, checkPhone, checkEmail, checkAddress, checkUsername, checkPassword,
     nameFormat, phoneFormat, emailFormat, addressFormat, noSpaceFormat, noteFormat,
     PW_RULES, pwIssue, LEVEL_LABELS
-} from './validators.js';
+} from "./validators.js";
 
 const NOTE_MAX = 200;
-const TYPE_LABEL = { felhasznalo: 'Felhasználó', mester: 'Mester' };
-const TYPE_RGB = { felhasznalo: '29,158,117', mester: '216,90,48' };
+const TYPE_LABEL = { felhasznalo: "Felhasználó", mester: "Mester" };
+const TYPE_RGB = { felhasznalo: "29,158,117", mester: "216,90,48" };
 const STEP_FIELDS = {
     1: [],
-    2: ['teljnev', 'szuldatum', 'tel'],
-    3: ['email', 'lakcim', 'megjegyzes'],
-    4: ['felhasznalonev', 'jelszo', 'jelszomegegyszer']
+    2: ["teljnev", "szuldatum", "tel"],
+    3: ["email", "lakcim", "megjegyzes"],
+    4: ["felhasznalonev", "jelszo", "jelszomegegyszer"]
 };
 const LEADS = {
-    1: 'Válaszd ki, hogyan használod a MASZEK-et.',
-    2: 'Mesélj magadról röviden.',
-    3: 'Hogyan érhetünk el?',
-    4: 'Már csak a belépési adataid hiányoznak.'
+    1: "Válaszd ki, hogyan használod a MASZEK-et.",
+    2: "Mesélj magadról röviden.",
+    3: "Hogyan érhetünk el?",
+    4: "Már csak a belépési adataid hiányoznak."
 };
-const STEPPER = [[1, 'Típus'], [2, 'Rólad'], [3, 'Elérhetőség'], [4, 'Fiók']];
-const RULES = [['hossz', '8+ karakter'], ['nagybetu', 'Nagybetű'], ['szam', 'Szám'], ['specialis', 'Speciális jel']];
+const STEPPER = [[1, "Típus"], [2, "Rólad"], [3, "Elérhetőség"], [4, "Fiók"]];
+const RULES = [["hossz", "8+ karakter"], ["nagybetu", "Nagybetű"], ["szam", "Szám"], ["specialis", "Speciális jel"]];
 const TOTAL = 4;
 function todayISO() {
     const t = new Date();
-    const p = function (n) { return String(n).padStart(2, '0'); };
-    return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate());
+    const p = function (n) { return String(n).padStart(2, "0"); };
+    return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate());
 }
 
 //Egy típusválasztó kártya (Felhasználó / Mester): egérrel dőlő, fényt követő hatás, kijelölés, kitörő pöttyök
@@ -46,29 +46,29 @@ function TypeCard({ type, style, color, mid, selected, dim, bursts, onPick, titl
     const ref = useRef(null);
     //Egérmozgásra kiszámolja a kártya dőlését és a fényfolt helyét (csak ha van hover)
     function onMove(e) {
-        if (e.pointerType !== 'mouse' || reduceMotion) {
+        if (e.pointerType !== "mouse" || reduceMotion) {
             return;
         }
         const card = ref.current;
         const r = card.getBoundingClientRect();
         const px = (e.clientX - r.left) / r.width;
         const py = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--mx', (px * 100).toFixed(1) + '%');
-        card.style.setProperty('--my', (py * 100).toFixed(1) + '%');
-        card.style.setProperty('--rx', ((0.5 - py) * 9).toFixed(2) + 'deg');
-        card.style.setProperty('--ry', ((px - 0.5) * 11).toFixed(2) + 'deg');
+        card.style.setProperty("--mx", (px * 100).toFixed(1) + "%");
+        card.style.setProperty("--my", (py * 100).toFixed(1) + "%");
+        card.style.setProperty("--rx", ((0.5 - py) * 9).toFixed(2) + "deg");
+        card.style.setProperty("--ry", ((px - 0.5) * 11).toFixed(2) + "deg");
     }
     //Egér elhagyásakor alaphelyzetbe áll a kártya
     function onLeave() {
-        ref.current.style.removeProperty('--rx');
-        ref.current.style.removeProperty('--ry');
+        ref.current.style.removeProperty("--rx");
+        ref.current.style.removeProperty("--ry");
     }
     return (
         <button
             type="button"
-            className={'type-card' + (selected ? ' is-selected' : '') + (dim ? ' is-dim' : '')}
+            className={"type-card" + (selected ? " is-selected" : "") + (dim ? " is-dim" : "")}
             data-type={type}
-            aria-pressed={selected ? 'true' : 'false'}
+            aria-pressed={selected ? "true" : "false"}
             style={style}
             ref={ref}
             onClick={() => onPick(type, color, mid)}
@@ -112,17 +112,17 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
 
     const [step, setStep] = useState(1);
     const [headKey, setHeadKey] = useState(0);
-    const [regTipus, setRegTipus] = useState('');
+    const [regTipus, setRegTipus] = useState("");
     //A választott fióktípus refben is (azonnali olvasáshoz) és state-ben is (rajzoláshoz)
-    const regTipusRef = useRef('');
+    const regTipusRef = useRef("");
     const [loading, setLoading] = useState(false);
     const [leaving, setLeaving] = useState(false);
     const [flowHidden, setFlowHidden] = useState(false);
     const [success, setSuccess] = useState(null);
     const [confetti, setConfetti] = useState([]);
     const [bursts, setBursts] = useState([]);
-    const [note, setNote] = useState('');
-    const [pwv, setPwv] = useState('');
+    const [note, setNote] = useState("");
+    const [pwv, setPwv] = useState("");
     const [pwOpen, setPwOpen] = useState(false);
     const [pwUp, setPwUp] = useState(false);
     const [typesShaking, shakeTypes] = useShake(typesRef);
@@ -140,13 +140,13 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     }, []);
 
     //A mezők: mindegyik useField, a megfelelő ellenőrző (check) és formázó (format) függvénnyel a validators.js-ből
-    const fTeljnev = useField('teljnev', { check: checkFullName, format: nameFormat });
-    const fSzul = useField('szuldatum', { check: checkBirth, touchOnInput: true });
-    const fTel = useField('tel', { check: checkPhone, format: phoneFormat });
-    const fEmail = useField('email', { check: checkEmail, format: emailFormat });
-    const fLakcim = useField('lakcim', { check: checkAddress, format: addressFormat });
+    const fTeljnev = useField("teljnev", { check: checkFullName, format: nameFormat });
+    const fSzul = useField("szuldatum", { check: checkBirth, touchOnInput: true });
+    const fTel = useField("tel", { check: checkPhone, format: phoneFormat });
+    const fEmail = useField("email", { check: checkEmail, format: emailFormat });
+    const fLakcim = useField("lakcim", { check: checkAddress, format: addressFormat });
     //Felhasználónév: foglaltság ellenőrzése is (storage.js)
-    const fFnev = useField('felhasznalonev', {
+    const fFnev = useField("felhasznalonev", {
         check: checkUsername,
         format: noSpaceFormat,
         onInput: function () {
@@ -155,17 +155,17 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
             }
         }
     });
-    const fNote = useField('megjegyzes', {
+    const fNote = useField("megjegyzes", {
         quiet: true,
-        check: function () { return ''; },
+        check: function () { return ""; },
         format: noteFormat,
         onInput: function () { syncNote(); }
     });
     //Jelszó: szabályok ellenőrzése, a felhasználónévhez hasonló jelszót nem fogad el
-    const fJelszo = useField('jelszo', {
+    const fJelszo = useField("jelszo", {
         read: function () { return fJelszo.input.value; },
         check: function (v) {
-            return checkPassword(v, function () { return fields.felhasznalonev ? fields.felhasznalonev.read() : ''; });
+            return checkPassword(v, function () { return fields.felhasznalonev ? fields.felhasznalonev.read() : ""; });
         },
         onInput: function (f) {
             setPwv(f.input.value);
@@ -175,16 +175,16 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         }
     });
     //Jelszó megerősítése: egyeznie kell az előzővel
-    const fConfirm = useField('jelszomegegyszer', {
+    const fConfirm = useField("jelszomegegyszer", {
         read: function () { return fConfirm.input.value; },
         check: function (v) {
             if (!v) {
-                return 'Írd be még egyszer a jelszót.';
+                return "Írd be még egyszer a jelszót.";
             }
             if (v !== fields.jelszo.input.value) {
-                return 'A két jelszó nem egyezik.';
+                return "A két jelszó nem egyezik.";
             }
-            return { text: 'A jelszavak egyeznek.' };
+            return { text: "A jelszavak egyeznek." };
         }
     });
     //A két jelszómező szemecskéje
@@ -197,10 +197,10 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         const iso = function (d) { return d.toISOString().slice(0, 10); };
         el.max = iso(t);
         el.min = iso(new Date(t.getFullYear() - 120, t.getMonth(), t.getDate()));
-        const mark = function () { el.classList.toggle('has-value', !!el.value); };
-        ['input', 'change', 'blur'].forEach(function (ev) { el.addEventListener(ev, mark); });
+        const mark = function () { el.classList.toggle("has-value", !!el.value); };
+        ["input", "change", "blur"].forEach(function (ev) { el.addEventListener(ev, mark); });
         mark();
-        return () => ['input', 'change', 'blur'].forEach(function (ev) { el.removeEventListener(ev, mark); });
+        return () => ["input", "change", "blur"].forEach(function (ev) { el.removeEventListener(ev, mark); });
     }, []);
 
     //A megjegyzés szövege vesszőnként darabolva (a gyorsgombok / chipek ezt használják)
@@ -220,7 +220,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         } else {
             tokens.push(add);
         }
-        ta.value = tokens.join(', ').slice(0, NOTE_MAX);
+        ta.value = tokens.join(", ").slice(0, NOTE_MAX);
         syncNote();
     }
     const tokens = noteTokens(note);
@@ -228,18 +228,18 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     //A jelszó-szabályok buborékát a mező alatt úgy pozicionálja, hogy beférjen a gombok fölé
     function placePwPop() {
         const wrap = fields.jelszo && fields.jelszo.wrap;
-        const pop = wrap && wrap.querySelector('.pw-pop');
+        const pop = wrap && wrap.querySelector(".pw-pop");
         if (!pop || !actionsRef.current) {
             return;
         }
-        const ctl = wrap.querySelector('.control').getBoundingClientRect();
+        const ctl = wrap.querySelector(".control").getBoundingClientRect();
         const limit = actionsRef.current.getBoundingClientRect().top - 8;
         const room = limit - (ctl.bottom + 9);
         setPwUp(pop.offsetHeight > room);
     }
     useEffect(() => {
-        window.addEventListener('resize', placePwPop);
-        return () => window.removeEventListener('resize', placePwPop);
+        window.addEventListener("resize", placePwPop);
+        return () => window.removeEventListener("resize", placePwPop);
     }, []);
 
     //A jelszó-szabályok teljesülése és az erősségi szint (0-4)
@@ -263,13 +263,13 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     function syncStepsHeight() {
         const pane = paneRefs.current[stepRef.current - 1];
         if (pane && stepsRef.current) {
-            stepsRef.current.style.height = pane.offsetHeight + 'px';
+            stepsRef.current.style.height = pane.offsetHeight + "px";
         }
     }
     useLayoutEffect(() => { syncStepsHeight(); }, [step]);
     useEffect(() => {
         let ro = null;
-        if ('ResizeObserver' in window) {
+        if ("ResizeObserver" in window) {
             ro = new ResizeObserver(syncStepsHeight);
             paneRefs.current.forEach(function (p) {
                 if (p) {
@@ -277,12 +277,12 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                 }
             });
         }
-        window.addEventListener('resize', syncStepsHeight);
+        window.addEventListener("resize", syncStepsHeight);
         return () => {
             if (ro) {
                 ro.disconnect();
             }
-            window.removeEventListener('resize', syncStepsHeight);
+            window.removeEventListener("resize", syncStepsHeight);
         };
     }, []);
 
@@ -294,7 +294,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         setHeadKey(function (k) { return k + 1; });
         if (opts.focus !== false) {
             later(function () {
-                const first = paneRefs.current[n - 1].querySelector('input, textarea');
+                const first = paneRefs.current[n - 1].querySelector("input, textarea");
                 if (first && canHover && !first.readOnly) {
                     first.focus({ preventScroll: true });
                 }
@@ -307,7 +307,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         if (n === 1) {
             if (!regTipusRef.current) {
                 shakeTypes();
-                toast('Válaszd ki, hogy mesterként vagy felhasználóként regisztrálsz.');
+                toast("Válaszd ki, hogy mesterként vagy felhasználóként regisztrálsz.");
                 return false;
             }
             return true;
@@ -365,7 +365,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         if (reduceMotion) {
             return;
         }
-        const colors = [color, mid, '#FFD700', '#ffffff'];
+        const colors = [color, mid, "#FFD700", "#ffffff"];
         const made = [];
         for (let i = 0; i < 18; i++) {
             const a = (Math.PI * 2 * i) / 18 + Math.random() * 0.4;
@@ -374,10 +374,10 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                 id: Math.random().toString(36).slice(2),
                 type: type,
                 style: {
-                    '--bx': (Math.cos(a) * d).toFixed(1) + 'px',
-                    '--by': (Math.sin(a) * d).toFixed(1) + 'px',
-                    '--c': colors[i % colors.length],
-                    '--w': (5 + Math.random() * 6).toFixed(1) + 'px'
+                    "--bx": (Math.cos(a) * d).toFixed(1) + "px",
+                    "--by": (Math.sin(a) * d).toFixed(1) + "px",
+                    "--c": colors[i % colors.length],
+                    "--w": (5 + Math.random() * 6).toFixed(1) + "px"
                 }
             });
         }
@@ -408,7 +408,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         await wait(1000);
 
         const val = function (id) { return fields[id].read(); };
-        if (findUser(val('felhasznalonev'))) {
+        if (findUser(val("felhasznalonev"))) {
             loadingRef.current = false;
             setLoading(false);
             fields.felhasznalonev.update(true);
@@ -418,15 +418,15 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
 
         const szemely = {
             reg_tipus: regTipusRef.current,
-            telj_nev: val('teljnev'),
-            email: val('email'),
-            szul_datum: val('szuldatum'),
+            telj_nev: val("teljnev"),
+            email: val("email"),
+            szul_datum: val("szuldatum"),
             reg_datum: todayISO(),
-            telszam: val('tel'),
-            lakcim: val('lakcim'),
-            megjegyzes: val('megjegyzes'),
-            f_nev: val('felhasznalonev'),
-            jelszo: val('jelszo')
+            telszam: val("tel"),
+            lakcim: val("lakcim"),
+            megjegyzes: val("megjegyzes"),
+            f_nev: val("felhasznalonev"),
+            jelszo: val("jelszo")
         };
         const users = loadUsers().slice();
         users.push(szemely);
@@ -438,16 +438,16 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         loadingRef.current = false;
         setLoading(false);
 
-        const nameWords = szemely.telj_nev.replace(/^Dr\.\s+/, '').split(' ');
-        const given = nameWords.slice(1).join(' ') || nameWords[0];
+        const nameWords = szemely.telj_nev.replace(/^Dr\.\s+/, "").split(" ");
+        const given = nameWords.slice(1).join(" ") || nameWords[0];
         lastRegistered.current = szemely;
         setSuccess({
-            title: 'Üdv a MASZEK-nél, ' + given + '!',
-            text: szemely.reg_tipus === 'mester'
-                ? 'A(z) ' + szemely.f_nev + ' nevű mesterfiókod elkészült. Most már beléphetsz, és felépítheted a profilodat.'
-                : 'A(z) ' + szemely.f_nev + ' nevű fiókod elkészült. Most már beléphetsz, és kereshetsz szakembert.',
+            title: "Üdv a MASZEK-nél, " + given + "!",
+            text: szemely.reg_tipus === "mester"
+                ? "A(z) " + szemely.f_nev + " nevű mesterfiókod elkészült. Most már beléphetsz, és felépítheted a profilodat."
+                : "A(z) " + szemely.f_nev + " nevű fiókod elkészült. Most már beléphetsz, és kereshetsz szakembert.",
             type: szemely.reg_tipus,
-            date: new Date().toLocaleDateString('hu-HU', { year: 'numeric', month: 'long', day: 'numeric' })
+            date: new Date().toLocaleDateString("hu-HU", { year: "numeric", month: "long", day: "numeric" })
         });
         if (!reduceMotion) {
             spawnConfetti();
@@ -456,16 +456,16 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
 
     //A sikeres regisztráció után lehulló konfetti elkészítése
     function spawnConfetti() {
-        const colors = ['#D85A30', '#1D9E75', '#F0997B', '#5DCAA5', '#FFD700', '#F5C4B3'];
+        const colors = ["#D85A30", "#1D9E75", "#F0997B", "#5DCAA5", "#FFD700", "#F5C4B3"];
         const list = [];
         for (let i = 0; i < 34; i++) {
             list.push({
-                '--x': (Math.random() * 100) + '%',
-                '--c': colors[i % colors.length],
-                '--dl': (Math.random() * 0.5) + 's',
-                '--t': (2.2 + Math.random() * 1.4) + 's',
-                '--dx': ((Math.random() - 0.5) * 240) + 'px',
-                '--r': ((Math.random() - 0.5) * 1440) + 'deg'
+                "--x": (Math.random() * 100) + "%",
+                "--c": colors[i % colors.length],
+                "--dl": (Math.random() * 0.5) + "s",
+                "--t": (2.2 + Math.random() * 1.4) + "s",
+                "--dx": ((Math.random() - 0.5) * 240) + "px",
+                "--r": ((Math.random() - 0.5) * 1440) + "deg"
             });
         }
         setConfetti(list);
@@ -486,11 +486,11 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                 }
             });
         });
-        regTipusRef.current = '';
-        setRegTipus('');
-        setShellType('');
-        setNote('');
-        setPwv('');
+        regTipusRef.current = "";
+        setRegTipus("");
+        setShellType("");
+        setNote("");
+        setPwv("");
         setPwOpen(false);
         setLeaving(false);
         setFlowHidden(false);
@@ -500,8 +500,8 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
 
     //A sikeres képernyő gombja: visszaváltás a belépésre, a most regisztrált felhasználónévvel és jelszóval kitöltve
     function onSuccessGo() {
-        const uname = lastRegistered.current ? lastRegistered.current.f_nev : '';
-        setMode('login');
+        const uname = lastRegistered.current ? lastRegistered.current.f_nev : "";
+        setMode("login");
         later(function () {
             resetRegistration();
             const u = fields.fnev_be;
@@ -517,36 +517,36 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
 
     //Az aktuális lépés fejléce és a megjelenítéshez szükséges, kiszámolt értékek
     const eyebrow = step === 1 || !regTipus
-        ? 'Csatlakozz a MASZEK-hez'
-        : 'Regisztráció ' + (regTipus === 'mester' ? 'mesterként' : 'felhasználóként');
-    const bursts1 = bursts.filter(function (b) { return b.type === 'felhasznalo'; });
-    const bursts2 = bursts.filter(function (b) { return b.type === 'mester'; });
+        ? "Csatlakozz a MASZEK-hez"
+        : "Regisztráció " + (regTipus === "mester" ? "mesterként" : "felhasználóként");
+    const bursts1 = bursts.filter(function (b) { return b.type === "felhasznalo"; });
+    const bursts2 = bursts.filter(function (b) { return b.type === "mester"; });
 
     return (
-        <div className={'form-view' + (active ? ' is-active' : '')} id="view-register" data-view="register" inert={!active} aria-hidden={switched ? String(!active) : undefined}>
-            <div className="view-top rise" style={{ '--i': '0' }}>
-                <a className="back-link" href="index.html" onClick={goClick('index.html', 'back')}>
+        <div className={"form-view" + (active ? " is-active" : "")} id="view-register" data-view="register" inert={!active} aria-hidden={switched ? String(!active) : undefined}>
+            <div className="view-top rise" style={{ "--i": "0" }}>
+                <a className="back-link" href="index.html" onClick={goClick("index.html", "back")}>
                     <svg className="ico">
                         <use href="#i-arrow-left" />
                     </svg>
-                    {' '}
+                    {" "}
                     Főoldal
                 </a>
-                <button type="button" className="switch-link" onClick={() => setMode('login')}>Van már fiókod? <b>Bejelentkezés</b></button>
+                <button type="button" className="switch-link" onClick={() => setMode("login")}>Van már fiókod? <b>Bejelentkezés</b></button>
             </div>
 
             <div className="view-body">
-                <div className={'reg-flow' + (leaving ? ' is-leaving' : '')} id="reg-flow" data-step={step} hidden={flowHidden}>
-                    <header className="view-head rise" style={{ '--i': '1' }}>
-                        <p className="eyebrow tick" id="reg-eyebrow" key={'e' + headKey}>{eyebrow}</p>
+                <div className={"reg-flow" + (leaving ? " is-leaving" : "")} id="reg-flow" data-step={step} hidden={flowHidden}>
+                    <header className="view-head rise" style={{ "--i": "1" }}>
+                        <p className="eyebrow tick" id="reg-eyebrow" key={"e" + headKey}>{eyebrow}</p>
                         <h1>Regisztráció</h1>
-                        <p className="lead tick" id="reg-lead" key={'l' + headKey}>{LEADS[step]}</p>
+                        <p className="lead tick" id="reg-lead" key={"l" + headKey}>{LEADS[step]}</p>
                     </header>
 
-                    <ol className="stepper rise" style={{ '--i': '2', '--fill': (step - 1) / (TOTAL - 1) }} id="stepper" aria-label="Regisztráció lépései">
+                    <ol className="stepper rise" style={{ "--i": "2", "--fill": (step - 1) / (TOTAL - 1) }} id="stepper" aria-label="Regisztráció lépései">
                         {STEPPER.map(([n, lbl]) => (
-                            <li className={(n < step ? 'is-done ' : '') + (n === step ? 'is-current' : '')} data-step={n} key={n}>
-                                <button type="button" aria-label={n + '. lépés: ' + lbl} aria-current={n === step ? 'step' : 'false'} onClick={() => onStepperClick(n)}>
+                            <li className={(n < step ? "is-done " : "") + (n === step ? "is-current" : "")} data-step={n} key={n}>
+                                <button type="button" aria-label={n + ". lépés: " + lbl} aria-current={n === step ? "step" : "false"} onClick={() => onStepperClick(n)}>
                                     <span className="dot"><b>{n}</b><svg><use href="#i-check" /></svg></span>
                                     <span className="lbl">{lbl}</span>
                                 </button>
@@ -557,16 +557,16 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                     <form id="register-form" noValidate autoComplete="on" ref={formRef} onSubmit={onSubmit}>
                         <div className="steps" id="steps" ref={stepsRef}>
 
-                            <fieldset className={'step' + (step === 1 ? ' is-active' : '') + (1 < step ? ' is-before' : '')} data-step="1" inert={step !== 1} ref={(el) => { paneRefs.current[0] = el; }}>
+                            <fieldset className={"step" + (step === 1 ? " is-active" : "") + (1 < step ? " is-before" : "")} data-step="1" inert={step !== 1} ref={(el) => { paneRefs.current[0] = el; }}>
                                 <legend className="sr-only">Regisztráció típusa</legend>
-                                <div className={'types' + (typesShaking ? ' shake' : '')} id="types" role="group" aria-label="Regisztráció típusa" ref={typesRef}>
+                                <div className={"types" + (typesShaking ? " shake" : "")} id="types" role="group" aria-label="Regisztráció típusa" ref={typesRef}>
                                     <TypeCard
                                         type="felhasznalo" color="#1D9E75" mid="#5DCAA5"
-                                        style={{ '--tc': '#1D9E75', '--tc-rgb': '29,158,117', '--tc-soft': '#E1F5EE', '--tc-mid': '#5DCAA5', '--k': '0', '--fx': '-46px' }}
-                                        selected={regTipus === 'felhasznalo'} dim={!!regTipus && regTipus !== 'felhasznalo'}
+                                        style={{ "--tc": "#1D9E75", "--tc-rgb": "29,158,117", "--tc-soft": "#E1F5EE", "--tc-mid": "#5DCAA5", "--k": "0", "--fx": "-46px" }}
+                                        selected={regTipus === "felhasznalo"} dim={!!regTipus && regTipus !== "felhasznalo"}
                                         bursts={bursts1} onPick={selectType}
                                         title="Felhasználó" sub="Mestert keresek"
-                                        perks={['Mesterek keresése és összehasonlítása', 'Árkalkulátor és ajánlatkérés', 'Értékelések írása']}
+                                        perks={["Mesterek keresése és összehasonlítása", "Árkalkulátor és ajánlatkérés", "Értékelések írása"]}
                                         art={(
                                             <>
                                                 <svg className="tc-ring" viewBox="0 0 120 120" aria-hidden="true">
@@ -578,19 +578,19 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                                     <circle className="lens" cx="68" cy="62" r="13" />
                                                     <path d="m78 72 11 11" />
                                                 </svg>
-                                                <i className="tc-float" style={{ '--x': '10%', '--y': '14%', '--fd': '0s' }}>📍</i>
-                                                <i className="tc-float" style={{ '--x': '80%', '--y': '10%', '--fd': '1.1s' }}>⭐</i>
-                                                <i className="tc-float" style={{ '--x': '84%', '--y': '66%', '--fd': '2s' }}>💬</i>
+                                                <i className="tc-float" style={{ "--x": "10%", "--y": "14%", "--fd": "0s" }}>📍</i>
+                                                <i className="tc-float" style={{ "--x": "80%", "--y": "10%", "--fd": "1.1s" }}>⭐</i>
+                                                <i className="tc-float" style={{ "--x": "84%", "--y": "66%", "--fd": "2s" }}>💬</i>
                                             </>
                                         )}
                                     />
                                     <TypeCard
                                         type="mester" color="#D85A30" mid="#F0997B"
-                                        style={{ '--tc': '#D85A30', '--tc-rgb': '216,90,48', '--tc-soft': '#FAECE7', '--tc-mid': '#F0997B', '--k': '1', '--fx': '46px' }}
-                                        selected={regTipus === 'mester'} dim={!!regTipus && regTipus !== 'mester'}
+                                        style={{ "--tc": "#D85A30", "--tc-rgb": "216,90,48", "--tc-soft": "#FAECE7", "--tc-mid": "#F0997B", "--k": "1", "--fx": "46px" }}
+                                        selected={regTipus === "mester"} dim={!!regTipus && regTipus !== "mester"}
                                         bursts={bursts2} onPick={selectType}
                                         title="Mester" sub="Munkát vállalok"
-                                        perks={['Saját profil és referenciák', 'Új megbízások a környékedről', 'Értékelések gyűjtése']}
+                                        perks={["Saját profil és referenciák", "Új megbízások a környékedről", "Értékelések gyűjtése"]}
                                         art={(
                                             <>
                                                 <svg className="tc-ring" viewBox="0 0 120 120" aria-hidden="true">
@@ -602,18 +602,18 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                                     <path d="M42 26v16M54 26v16" />
                                                     <path d="M30 82h36" />
                                                 </svg>
-                                                <i className="tc-float" style={{ '--x': '10%', '--y': '60%', '--fd': '0.4s' }}>🔧</i>
-                                                <i className="tc-float" style={{ '--x': '80%', '--y': '12%', '--fd': '1.4s' }}>⚡</i>
-                                                <i className="tc-float" style={{ '--x': '12%', '--y': '12%', '--fd': '2.2s' }}>🛠️</i>
+                                                <i className="tc-float" style={{ "--x": "10%", "--y": "60%", "--fd": "0.4s" }}>🔧</i>
+                                                <i className="tc-float" style={{ "--x": "80%", "--y": "12%", "--fd": "1.4s" }}>⚡</i>
+                                                <i className="tc-float" style={{ "--x": "12%", "--y": "12%", "--fd": "2.2s" }}>🛠️</i>
                                             </>
                                         )}
                                     />
                                 </div>
                             </fieldset>
 
-                            <fieldset className={'step' + (step === 2 ? ' is-active' : '') + (2 < step ? ' is-before' : '')} data-step="2" inert={step !== 2} ref={(el) => { paneRefs.current[1] = el; }}>
+                            <fieldset className={"step" + (step === 2 ? " is-active" : "") + (2 < step ? " is-before" : "")} data-step="2" inert={step !== 2} ref={(el) => { paneRefs.current[1] = el; }}>
                                 <legend className="sr-only">Személyes adatok</legend>
-                                <div {...fTeljnev.wrapProps('')}>
+                                <div {...fTeljnev.wrapProps("")}>
                                     <label htmlFor="teljnev">Teljes név</label>
                                     <div className="control">
                                         <svg className="ico lead-ico">
@@ -633,7 +633,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                     </div>
                                     {fTeljnev.msg}
                                 </div>
-                                <div {...fSzul.wrapProps('')}>
+                                <div {...fSzul.wrapProps("")}>
                                     <label htmlFor="szuldatum">Születési dátum</label>
                                     <div className="control">
                                         <svg className="ico lead-ico">
@@ -653,7 +653,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                     </div>
                                     {fSzul.msg}
                                 </div>
-                                <div {...fTel.wrapProps('')}>
+                                <div {...fTel.wrapProps("")}>
                                     <label htmlFor="tel">Telefonszám</label>
                                     <div className="control">
                                         <svg className="ico lead-ico">
@@ -676,9 +676,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                 </div>
                             </fieldset>
 
-                            <fieldset className={'step' + (step === 3 ? ' is-active' : '') + (3 < step ? ' is-before' : '')} data-step="3" inert={step !== 3} ref={(el) => { paneRefs.current[2] = el; }}>
+                            <fieldset className={"step" + (step === 3 ? " is-active" : "") + (3 < step ? " is-before" : "")} data-step="3" inert={step !== 3} ref={(el) => { paneRefs.current[2] = el; }}>
                                 <legend className="sr-only">Elérhetőségek</legend>
-                                <div {...fEmail.wrapProps('')}>
+                                <div {...fEmail.wrapProps("")}>
                                     <label htmlFor="email">E-mail cím</label>
                                     <div className="control">
                                         <svg className="ico lead-ico">
@@ -698,7 +698,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                     </div>
                                     {fEmail.msg}
                                 </div>
-                                <div {...fLakcim.wrapProps('')}>
+                                <div {...fLakcim.wrapProps("")}>
                                     <label htmlFor="lakcim">Lakcím</label>
                                     <div className="control">
                                         <svg className="ico lead-ico">
@@ -718,8 +718,8 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                     </div>
                                     {fLakcim.msg}
                                 </div>
-                                <div {...fNote.wrapProps('field-wide')}>
-                                    <label htmlFor="megjegyzes">Egyéb megjegyzés <span className="opt">nem kötelező</span><span className="count" id="note-count">{note.length + '/' + NOTE_MAX}</span></label>
+                                <div {...fNote.wrapProps("field-wide")}>
+                                    <label htmlFor="megjegyzes">Egyéb megjegyzés <span className="opt">nem kötelező</span><span className="count" id="note-count">{note.length + "/" + NOTE_MAX}</span></label>
                                     <div className="control is-area">
                                         <svg className="ico lead-ico">
                                             <use href="#i-note" />
@@ -727,17 +727,17 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                         <textarea {...fNote.inputProps} name="megjegyzes" maxLength="200" rows="2" placeholder="Pl. mozgássérült vagyok, akadálymentes hozzáférés kell…" />
                                     </div>
                                     <div className="chips" id="note-chips">
-                                        {[['Mozgássérült', '♿ Mozgássérült'], ['Hallássérült', '🦻 Hallássérült'], ['Látássérült', '🦯 Látássérült']].map(([add, label]) => (
-                                            <button type="button" className={'chip-add' + (tokens.indexOf(add) !== -1 ? ' is-on' : '')} data-add={add} key={add} onClick={() => toggleChip(add)}>{label}</button>
+                                        {[["Mozgássérült", "♿ Mozgássérült"], ["Hallássérült", "🦻 Hallássérült"], ["Látássérült", "🦯 Látássérült"]].map(([add, label]) => (
+                                            <button type="button" className={"chip-add" + (tokens.indexOf(add) !== -1 ? " is-on" : "")} data-add={add} key={add} onClick={() => toggleChip(add)}>{label}</button>
                                         ))}
                                     </div>
                                     {fNote.msg}
                                 </div>
                             </fieldset>
 
-                            <fieldset className={'step' + (step === 4 ? ' is-active' : '') + (4 < step ? ' is-before' : '')} data-step="4" inert={step !== 4} ref={(el) => { paneRefs.current[3] = el; }}>
+                            <fieldset className={"step" + (step === 4 ? " is-active" : "") + (4 < step ? " is-before" : "")} data-step="4" inert={step !== 4} ref={(el) => { paneRefs.current[3] = el; }}>
                                 <legend className="sr-only">Fiók adatai</legend>
-                                <div {...fFnev.wrapProps('')}>
+                                <div {...fFnev.wrapProps("")}>
                                     <label htmlFor="felhasznalonev">Felhasználónév</label>
                                     <div className="control">
                                         <svg className="ico lead-ico">
@@ -758,7 +758,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                     <p className="hint">3–20 karakter: betű, szám, pont, kötőjel vagy alsóvonás. Ezzel fogsz belépni.</p>
                                     {fFnev.msg}
                                 </div>
-                                <div {...fJelszo.wrapProps('', undefined, [pwOpen ? 'pw-open' : '', pwUp ? 'pw-up' : ''])}>
+                                <div {...fJelszo.wrapProps("", undefined, [pwOpen ? "pw-open" : "", pwUp ? "pw-up" : ""])}>
                                     <label htmlFor="jelszo">Jelszó</label>
                                     <div className="control-wrap">
                                         <div className="control">
@@ -768,7 +768,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                             <input
                                                 {...fJelszo.inputProps}
                                                 name="new-password"
-                                                type={eyePw.shown ? 'text' : 'password'}
+                                                type={eyePw.shown ? "text" : "password"}
                                                 autoComplete="new-password"
                                                 placeholder="Válassz erős jelszót"
                                                 onFocus={() => {
@@ -791,7 +791,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                             </div>
                                             <ul className="rules" id="rules">
                                                 {RULES.map(([k, label]) => (
-                                                    <li data-rule={k} className={met[k] ? 'is-met' : undefined} key={k}><span className="rule-dot"><svg><use href="#i-check" /></svg></span>{label}</li>
+                                                    <li data-rule={k} className={met[k] ? "is-met" : undefined} key={k}><span className="rule-dot"><svg><use href="#i-check" /></svg></span>{label}</li>
                                                 ))}
                                             </ul>
                                         </div>
@@ -804,7 +804,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                         <svg className="ico lead-ico">
                                             <use href="#i-lock" />
                                         </svg>
-                                        <input {...fConfirm.inputProps} name="confirm-password" type={eyeConfirm.shown ? 'text' : 'password'} autoComplete="new-password" placeholder="Írd be még egyszer" />
+                                        <input {...fConfirm.inputProps} name="confirm-password" type={eyeConfirm.shown ? "text" : "password"} autoComplete="new-password" placeholder="Írd be még egyszer" />
                                         <Eye id="jelszomegegyszer" eye={eyeConfirm} />
                                         <span className="state-ico ok">
                                             <svg>
@@ -827,12 +827,12 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                 <svg className="ico">
                                     <use href="#i-arrow-left" />
                                 </svg>
-                                {' '}
+                                {" "}
                                 Vissza
                             </button>
-                            <button type="submit" className={'btn btn-primary' + (loading ? ' is-loading' : '')} id="btn-next">
+                            <button type="submit" className={"btn btn-primary" + (loading ? " is-loading" : "")} id="btn-next">
                                 <span className="btn-label">
-                                    <span id="btn-next-text">{step === TOTAL ? 'Regisztráció' : 'Tovább'}</span>{' '}
+                                    <span id="btn-next-text">{step === TOTAL ? "Regisztráció" : "Tovább"}</span>{" "}
                                     <svg className="ico"><use href="#i-arrow-right" /></svg>
                                 </span>
                                 <span className="btn-spinner" aria-hidden="true" />
@@ -849,19 +849,19 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                         <circle className="sm-circle" cx="26" cy="26" r="24" />
                         <path className="sm-check" d="M14 27l8 8 16-17" />
                     </svg>
-                    <h2 id="success-title">{success ? success.title : 'Sikeres regisztráció!'}</h2>
-                    <p id="success-text">{success ? success.text : 'A fiókod elkészült.'}</p>
-                    <div className="sum" id="success-sum" style={success ? { '--tc-rgb': TYPE_RGB[success.type] } : undefined}>
+                    <h2 id="success-title">{success ? success.title : "Sikeres regisztráció!"}</h2>
+                    <p id="success-text">{success ? success.text : "A fiókod elkészült."}</p>
+                    <div className="sum" id="success-sum" style={success ? { "--tc-rgb": TYPE_RGB[success.type] } : undefined}>
                         {success && (
                             <>
-                                <span className="is-type" style={{ '--tc-rgb': TYPE_RGB[success.type] }}>{(success.type === 'mester' ? '🔧 ' : '🔍 ') + TYPE_LABEL[success.type]}</span>
-                                <span>{'📅 ' + success.date}</span>
+                                <span className="is-type" style={{ "--tc-rgb": TYPE_RGB[success.type] }}>{(success.type === "mester" ? "🔧 " : "🔍 ") + TYPE_LABEL[success.type]}</span>
+                                <span>{"📅 " + success.date}</span>
                             </>
                         )}
                     </div>
                     <button type="button" className="btn btn-teal" id="success-go" onClick={onSuccessGo}>
                         Tovább a bejelentkezéshez
-                        {' '}
+                        {" "}
                         <svg className="ico">
                             <use href="#i-arrow-right" />
                         </svg>

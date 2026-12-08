@@ -1,6 +1,6 @@
-//A regisztrált felhasználók tárolása a böngészőben (localStorage, 'maszek_felhasznalok')
+//A regisztrált felhasználók tárolása a böngészőben (localStorage, "maszek_felhasznalok")
 //Ha a localStorage nem elérhető (pl. privát mód), memóriában tartja őket az oldal bezárásáig
-const STORAGE_KEY = 'maszek_felhasznalok';
+const STORAGE_KEY = "maszek_felhasznalok";
 
 let memoryUsers = [];
 //Betölti a felhasználók listáját (hiba esetén a memóriabeli listát adja)
@@ -18,5 +18,5 @@ export function saveUsers(list) {
 //Felhasználó keresése felhasználónév alapján (kis/nagybetű és szóköz nem számít)
 export function findUser(name) {
     const n = String(name).trim().toLowerCase();
-    return loadUsers().find(function (u) { return String(u.f_nev || '').toLowerCase() === n; });
+    return loadUsers().find(function (u) { return String(u.f_nev || "").toLowerCase() === n; });
 }

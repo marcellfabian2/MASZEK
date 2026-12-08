@@ -2,13 +2,13 @@
 // - Reveal:  egy elem, ami a képernyőre görgetéskor kap is-visible osztályt
 // - Stagger: egy csoport, amelynek gyerekei egymás után, késleltetve jelennek meg
 // - Counter: szám, ami 0-tól felfut a célértékig, amikor látszik
-import React from 'react';
-import { Children, cloneElement, isValidElement, useEffect, useRef, useState } from 'react';
+import React from "react";
+import { Children, cloneElement, isValidElement, useEffect, useRef, useState } from "react";
 
 //Csökkentett mozgás kérése: ilyenkor minden azonnal látszik, animáció nélkül
-export const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 //Csak akkor figyelünk (IntersectionObserver), ha van rá lehetőség és nincs csökkentett mozgás
-const canObserve = 'IntersectionObserver' in window && !reduceMotion;
+const canObserve = "IntersectionObserver" in window && !reduceMotion;
 
 //Egyetlen közös figyelő minden Reveal elemnek, így az egyszerre belépők sorrendben, késleltetve jelennek meg
 let revealObserver = null;
@@ -26,7 +26,7 @@ function getRevealObserver() {
                 });
             visible.forEach(function (entry, i) {
                 const el = entry.target;
-                el.style.setProperty('--reveal-delay', Math.min(i * 0.12, 0.72) + 's');
+                el.style.setProperty("--reveal-delay", Math.min(i * 0.12, 0.72) + "s");
                 const show = revealHandlers.get(el);
                 if (show) {
                     show();
@@ -34,13 +34,13 @@ function getRevealObserver() {
                 revealHandlers.delete(el);
                 revealObserver.unobserve(el);
             });
-        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
     }
     return revealObserver;
 }
 //<Reveal as="h2" variant="left">: data-reveal attribútumot renderel, és is-visible osztályt kap, ha látszik
 //variant: az animáció iránya (up, left, right, zoom...), üres = alapértelmezett
-export function Reveal({ as: Tag = 'div', variant = '', className, children, ...rest }) {
+export function Reveal({ as: Tag = "div", variant = "", className, children, ...rest }) {
     const ref = useRef(null);
     const [visible, setVisible] = useState(!canObserve);
 
@@ -59,17 +59,17 @@ export function Reveal({ as: Tag = 'div', variant = '', className, children, ...
         };
     }, []);
 
-    const cls = [className, visible ? 'is-visible' : ''].filter(Boolean).join(' ') || undefined;
+    const cls = [className, visible ? "is-visible" : ""].filter(Boolean).join(" ") || undefined;
     return <Tag ref={ref} data-reveal={variant} className={cls} {...rest}>{children}</Tag>;
 }
 
 //A csoport minden közvetlen gyerekét Reveal-lé alakítja ugyanazzal a variánssal (alapértelmezés: "up")
-export function Stagger({ as: Tag = 'div', variant = '', children, ...rest }) {
-    const v = variant || 'up';
+export function Stagger({ as: Tag = "div", variant = "", children, ...rest }) {
+    const v = variant || "up";
     return (
         <Tag data-stagger={variant} {...rest}>
             {Children.map(children, function (child) {
-                if (!isValidElement(child) || child.props['data-reveal'] !== undefined) {
+                if (!isValidElement(child) || child.props["data-reveal"] !== undefined) {
                     return child;
                 }
                 const { children: kids, ...props } = child.props;
@@ -86,8 +86,8 @@ function parseCounter(text) {
         return null;
     }
     return {
-        target: parseFloat(m[1].replace(',', '.')),
-        decimals: (m[1].split(/[.,]/)[1] || '').length,
+        target: parseFloat(m[1].replace(",", ".")),
+        decimals: (m[1].split(/[.,]/)[1] || "").length,
         suffix: m[2]
     };
 }

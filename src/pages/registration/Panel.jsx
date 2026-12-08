@@ -1,7 +1,7 @@
 //A bal oldali díszpanel: logó, szlogen, "Főoldal" visszalépés és a belépés / regisztráció váltó
 //A logó betöltési hibáját kezeli (szöveges MASZEK feliratra cserél)
-import React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import React from "react";
+import { useEffect, useRef, useState } from "react";
 
 //setMode: nézetváltó a gomboknak
 export default function Panel({ setMode }) {
@@ -20,11 +20,11 @@ export default function Panel({ setMode }) {
         <aside className="panel" aria-label="MASZEK">
             <div className="panel-glow" aria-hidden="true" />
             <div className="panel-icons" aria-hidden="true">
-                <span style={{ '--x': '12%', '--y': '14%', '--d': '0s' }}>⚡</span>
-                <span style={{ '--x': '78%', '--y': '10%', '--d': '1.2s' }}>💧</span>
-                <span style={{ '--x': '8%', '--y': '72%', '--d': '2.1s' }}>🎨</span>
-                <span style={{ '--x': '84%', '--y': '66%', '--d': '0.7s' }}>🔧</span>
-                <span style={{ '--x': '86%', '--y': '36%', '--d': '1.8s' }}>🏠</span>
+                <span style={{ "--x": "12%", "--y": "14%", "--d": "0s" }}>⚡</span>
+                <span style={{ "--x": "78%", "--y": "10%", "--d": "1.2s" }}>💧</span>
+                <span style={{ "--x": "8%", "--y": "72%", "--d": "2.1s" }}>🎨</span>
+                <span style={{ "--x": "84%", "--y": "66%", "--d": "0.7s" }}>🔧</span>
+                <span style={{ "--x": "86%", "--y": "36%", "--d": "1.8s" }}>🏠</span>
             </div>
 
             <div className="panel-inner">
@@ -34,20 +34,20 @@ export default function Panel({ setMode }) {
 
                 <div className="panel-copies">
                     <div className="panel-copy for-login">
-                        <span className="chip rise-p" style={{ '--p': '0' }}>Magyar Szakember Kereső</span>
-                        <h2 className="rise-p" style={{ '--p': '1' }}>Új vagy?</h2>
-                        <p className="rise-p" style={{ '--p': '2' }}>
+                        <span className="chip rise-p" style={{ "--p": "0" }}>Magyar Szakember Kereső</span>
+                        <h2 className="rise-p" style={{ "--p": "1" }}>Új vagy?</h2>
+                        <p className="rise-p" style={{ "--p": "2" }}>
                             Hozz létre egy fiókot, és találd meg a megbízható szakembert egyszerűen, gyorsan és biztonságosan.
                         </p>
-                        <button type="button" className="btn btn-outline rise-p" style={{ '--p': '3' }} onClick={() => setMode('register')}>Regisztráció <svg className="ico"><use href="#i-arrow-right" /></svg></button>
+                        <button type="button" className="btn btn-outline rise-p" style={{ "--p": "3" }} onClick={() => setMode("register")}>Regisztráció <svg className="ico"><use href="#i-arrow-right" /></svg></button>
                     </div>
                     <div className="panel-copy for-register">
-                        <span className="chip rise-p" style={{ '--p': '0' }}>Magyar Szakember Kereső</span>
-                        <h2 className="rise-p" style={{ '--p': '1' }}>Van már fiókod?</h2>
-                        <p className="rise-p" style={{ '--p': '2' }}>
+                        <span className="chip rise-p" style={{ "--p": "0" }}>Magyar Szakember Kereső</span>
+                        <h2 className="rise-p" style={{ "--p": "1" }}>Van már fiókod?</h2>
+                        <p className="rise-p" style={{ "--p": "2" }}>
                             Jelentkezz be, és folytasd ott, ahol legutóbb abbahagytad: a mestereid és a munkáid várnak.
                         </p>
-                        <button type="button" className="btn btn-outline rise-p" style={{ '--p': '3' }} onClick={() => setMode('login')}><svg className="ico"><use href="#i-arrow-left" /></svg> Bejelentkezés</button>
+                        <button type="button" className="btn btn-outline rise-p" style={{ "--p": "3" }} onClick={() => setMode("login")}><svg className="ico"><use href="#i-arrow-left" /></svg> Bejelentkezés</button>
                     </div>
                 </div>
 

@@ -1,22 +1,22 @@
 //A főoldal (index.html) gyökér komponense
 //Összefűzi az oldal részeit sorrendben, és két dolgot tart kézben: a "Rólunk" ablak és a belépést kérő ablak (gate) nyitott/zárt állapotát
-import React from 'react';
-import { useEffect, useRef, useState } from 'react';
-import PageTransition from '../../shared/PageTransition.jsx';
-import Standby from '../../shared/Standby.jsx';
-import Cover from './Cover.jsx';
-import Topbar from './Topbar.jsx';
-import Hero from './Hero.jsx';
-import Services from './Services.jsx';
-import Calculator from './Calculator.jsx';
-import { Features, Process, About, Footer } from './Sections.jsx';
-import { AboutModal, GateModal } from './Modals.jsx';
+import React from "react";
+import { useEffect, useRef, useState } from "react";
+import PageTransition from "../../shared/PageTransition.jsx";
+import Standby from "../../shared/Standby.jsx";
+import Cover from "./Cover.jsx";
+import Topbar from "./Topbar.jsx";
+import Hero from "./Hero.jsx";
+import Services from "./Services.jsx";
+import Calculator from "./Calculator.jsx";
+import { Features, Process, About, Footer } from "./Sections.jsx";
+import { AboutModal, GateModal } from "./Modals.jsx";
 
 //A főoldal: a kinyitott ablakok állapota itt van, a részek callbackeken keresztül nyitják őket
 export default function IndexApp() {
     const progressRef = useRef(null);
     const [aboutOpen, setAboutOpen] = useState(false);
-    const [gate, setGate] = useState({ open: false, reason: 'start', data: null });
+    const [gate, setGate] = useState({ open: false, reason: "start", data: null });
 
     //Megnyitja a belépést kérő ablakot. reason: start / search / pick; data: a kereséshez vagy kiválasztott szakemberhez tartozó adat
     function openGate(reason, data) {
@@ -26,7 +26,7 @@ export default function IndexApp() {
     //Az oldal indulásakor: js-ready jelzés (a head-beli kis script ezt várja), és az olvasási folyamatjelző sáv
     useEffect(() => {
         const root = document.documentElement;
-        root.classList.add('js-ready');
+        root.classList.add("js-ready");
 
         const progress = progressRef.current;
         let ticking = false;
@@ -39,15 +39,15 @@ export default function IndexApp() {
             requestAnimationFrame(function () {
                 const max = root.scrollHeight - window.innerHeight;
                 if (progress) {
-                    progress.style.setProperty('--p', max > 0 ? Math.min(window.scrollY / max, 1) : 0);
+                    progress.style.setProperty("--p", max > 0 ? Math.min(window.scrollY / max, 1) : 0);
                 }
                 ticking = false;
             });
         }
-        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener("scroll", onScroll, { passive: true });
         onScroll();
         //Az oldal részei, fentről lefelé. A PageTransition és a Standby minden oldalon ott van
-        return () => window.removeEventListener('scroll', onScroll);
+        return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
     return (

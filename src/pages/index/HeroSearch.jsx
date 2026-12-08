@@ -1,8 +1,8 @@
 //A főoldali kereső: gépelés közbeni javaslatok, billentyűzetes kezelés, találati lista
-import React from 'react';
-import { useEffect, useRef, useState } from 'react';
-import { reduceMotion } from '../../shared/reveal.jsx';
-import { norm, stem, initials, stars, searchPros, PROS } from './data/pros.js';
+import React from "react";
+import { useEffect, useRef, useState } from "react";
+import { reduceMotion } from "../../shared/reveal.jsx";
+import { norm, stem, initials, stars, searchPros, PROS } from "./data/pros.js";
 
 //Be van-e jelentkezve?
 function isAuth() { return false; }
@@ -44,7 +44,7 @@ export default function HeroSearch({ openGate }) {
     const blurTimer = useRef(0);
     const scrollTimer = useRef(0);
 
-    const [value, setValue] = useState('');
+    const [value, setValue] = useState("");
     //A javaslatok utolsó állapota: { q: keresőszó, found: összes találat, items: az első 5 }
     const [suggest, setSuggest] = useState(null);  
     //Nyitva van-e a javaslatlista; active: a billentyűzettel kijelölt javaslat sorszáma (-1 = nincs)
@@ -89,9 +89,9 @@ export default function HeroSearch({ openGate }) {
         if (active < 0 || !suggestRef.current) {
             return;
         }
-        const nodes = suggestRef.current.querySelectorAll('.suggest-item');
+        const nodes = suggestRef.current.querySelectorAll(".suggest-item");
         if (nodes[active]) {
-            nodes[active].scrollIntoView({ block: 'nearest' });
+            nodes[active].scrollIntoView({ block: "nearest" });
         }
     }, [active]);
 
@@ -99,7 +99,7 @@ export default function HeroSearch({ openGate }) {
     function pick(p) {
         closeSuggest();
         if (!isAuth()) {
-            openGate('pick', { pro: p });
+            openGate("pick", { pro: p });
             return;
         }
         setValue(p.n);
@@ -109,9 +109,9 @@ export default function HeroSearch({ openGate }) {
     //Üres kereséskor megrázza a keresőmezőt és visszateszi a fókuszt (az animáció újraindításához kell az újraolvasás)
     function shakeInput() {
         const wrap = wrapRef.current;
-        wrap.classList.remove('is-shaking');
+        wrap.classList.remove("is-shaking");
         void wrap.offsetWidth;
-        wrap.classList.add('is-shaking');
+        wrap.classList.add("is-shaking");
         inputRef.current.focus();
     }
 
@@ -125,7 +125,7 @@ export default function HeroSearch({ openGate }) {
         }
         const found = searchPros(q);
         if (!isAuth()) {
-            openGate('search', { q: q, count: found.length });
+            openGate("search", { q: q, count: found.length });
             return;
         }
         renderResults(q, found);
@@ -139,7 +139,7 @@ export default function HeroSearch({ openGate }) {
             scrollTimer.current = setTimeout(function () {
                 const r = resultsRef.current.getBoundingClientRect();
                 if (r.bottom > window.innerHeight) {
-                    window.scrollBy({ top: r.bottom - window.innerHeight + 24, behavior: 'smooth' });
+                    window.scrollBy({ top: r.bottom - window.innerHeight + 24, behavior: "smooth" });
                 }
             }, 350);
         }
@@ -154,7 +154,7 @@ export default function HeroSearch({ openGate }) {
 
     //Billentyűk: le/fel nyíl = léptetés, Esc = bezár, Enter = kijelölt javaslat vagy keresés
     function onKeyDown(e) {
-        if (e.key === 'ArrowDown') {
+        if (e.key === "ArrowDown") {
             e.preventDefault();
             let items = suggest ? suggest.items : [];
             let base = active;
@@ -164,12 +164,12 @@ export default function HeroSearch({ openGate }) {
                 base = -1;
             }
             moveActive(base + 1, items.length);
-        } else if (e.key === 'ArrowUp') {
+        } else if (e.key === "ArrowUp") {
             e.preventDefault();
             moveActive(active - 1, suggest ? suggest.items.length : 0);
-        } else if (e.key === 'Escape') {
+        } else if (e.key === "Escape") {
             closeSuggest();
-        } else if (e.key === 'Enter') {
+        } else if (e.key === "Enter") {
             e.preventDefault();
             if (active > -1 && suggest && suggest.items[active]) {
                 pick(suggest.items[active]);
@@ -181,7 +181,7 @@ export default function HeroSearch({ openGate }) {
 
     //A találati lista "Kiválasztom" gombjai
     function onResultsClick(e) {
-        const b = e.target.closest('.pro-pick');
+        const b = e.target.closest(".pro-pick");
         if (!b) {
             return;
         }
@@ -190,7 +190,7 @@ export default function HeroSearch({ openGate }) {
             return;
         }
         if (!isAuth()) {
-            openGate('pick', { pro: p });
+            openGate("pick", { pro: p });
             return;
         }
         setSelected(function (s) { return { ...s, [p.n]: !s[p.n] }; });
@@ -209,7 +209,7 @@ export default function HeroSearch({ openGate }) {
                         id="searchInput"
                         autoComplete="off"
                         role="combobox"
-                        aria-expanded={open ? 'true' : 'false'}
+                        aria-expanded={open ? "true" : "false"}
                         aria-controls="searchSuggest"
                         placeholder="Milyen szakembert keresel? (pl. villanyszerelő, festő, stb.)"
                         ref={inputRef}
@@ -222,14 +222,14 @@ export default function HeroSearch({ openGate }) {
                 </div>
                 <button className="btn btn-primary" type="button" id="searchBtn" onClick={() => runSearch()}>Keresés</button>
                 <div
-                    className={'search-suggest' + (open ? ' is-open' : '')}
+                    className={"search-suggest" + (open ? " is-open" : "")}
                     id="searchSuggest"
                     role="listbox"
                     aria-label="Javasolt szakemberek"
                     ref={suggestRef}
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={(e) => {
-                        const it = e.target.closest('.suggest-item');
+                        const it = e.target.closest(".suggest-item");
                         if (it) {
                             pick(suggest.items[+it.dataset.i]);
                         }
@@ -242,7 +242,7 @@ export default function HeroSearch({ openGate }) {
                         <>
                             <div className="suggest-head">Szakemberek · bemutató profilok</div>
                             {suggest.items.map((p, i) => (
-                                <button type="button" className={'suggest-item' + (i === active ? ' is-active' : '')} role="option" data-i={i} key={p.n}>
+                                <button type="button" className={"suggest-item" + (i === active ? " is-active" : "")} role="option" data-i={i} key={p.n}>
                                     <span className="pro-avatar">{initials(p.n)}</span>
                                     <span className="suggest-main">
                                         <span className="suggest-name"><Mark text={p.n} q={suggest.q} /></span>
@@ -259,12 +259,12 @@ export default function HeroSearch({ openGate }) {
                     )}
                 </div>
             </div>
-            <div className={'search-results' + (results.open ? ' is-open' : '')} id="searchResults" aria-live="polite" ref={resultsRef} onClick={onResultsClick}>
+            <div className={"search-results" + (results.open ? " is-open" : "")} id="searchResults" aria-live="polite" ref={resultsRef} onClick={onResultsClick}>
                 <div className="sr-inner" id="srInner">
                     {results.q !== null && (
                         <>
                             <div className="sr-head">
-                                <h3>{results.found.length ? results.found.length + ' találat' : 'Nincs találat'}{' '}<span>erre: „{results.q}”</span></h3>
+                                <h3>{results.found.length ? results.found.length + " találat" : "Nincs találat"}{" "}<span>erre: „{results.q}”</span></h3>
                                 <button type="button" className="sr-close" id="srClose" aria-label="Találatok bezárása" onClick={() => setResults((r) => ({ ...r, open: false }))}>✕</button>
                             </div>
                             {!results.found.length ? (
@@ -274,15 +274,15 @@ export default function HeroSearch({ openGate }) {
                                     {results.found.map((p, i) => {
                                         const on = !!selected[p.n];
                                         return (
-                                            <article className="pro-card" style={{ '--sd': Math.min(i * 0.07, 0.5) + 's' }} key={p.n}>
+                                            <article className="pro-card" style={{ "--sd": Math.min(i * 0.07, 0.5) + "s" }} key={p.n}>
                                                 <div className="pro-top">
                                                     <span className="pro-avatar">{initials(p.n)}</span>
                                                     <div className="pro-who"><h4>{p.n}</h4><span>{p.t} · {p.c}</span></div>
                                                     <span className="pro-rating">{stars(p.r)}</span>
                                                 </div>
                                                 <div className="pro-meta"><span>{p.j} elvégzett munka</span><span>{p.p}</span></div>
-                                                <button type="button" className={'btn btn-teal pro-pick' + (on ? ' is-selected' : '')} data-name={p.n}>
-                                                    {on ? '✓ Kiválasztva' : 'Kiválasztom'}
+                                                <button type="button" className={"btn btn-teal pro-pick" + (on ? " is-selected" : "")} data-name={p.n}>
+                                                    {on ? "✓ Kiválasztva" : "Kiválasztom"}
                                                 </button>
                                             </article>
                                         );

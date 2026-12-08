@@ -1,20 +1,20 @@
 //Az oldalátmenet takarója (.pt) és az érkezési animáció indítása
 //Mindkét oldalon (főoldal, regisztráció) be van építve. Ha az előző oldal átmenettel küldött ide, a useEffect elindítja az érkezési animációt.
-import React from 'react';
-import { useEffect } from 'react';
-import { arrive, finish, resetLeaving } from './transition.js';
+import React from "react";
+import { useEffect } from "react";
+import { arrive, finish, resetLeaving } from "./transition.js";
 
 export default function PageTransition() {
     useEffect(() => {
-        if (document.documentElement.classList.contains('pt-arrive')) arrive();
+        if (document.documentElement.classList.contains("pt-arrive")) arrive();
 
         function onPageShow(e) {
             if (!e.persisted) return;
             resetLeaving();
             finish();
         }
-        window.addEventListener('pageshow', onPageShow);
-        return () => window.removeEventListener('pageshow', onPageShow);
+        window.addEventListener("pageshow", onPageShow);
+        return () => window.removeEventListener("pageshow", onPageShow);
     }, []);
 
     return (

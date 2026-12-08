@@ -4,18 +4,18 @@
 // - a nézetváltás (setMode): hash, oldalcím és fókusz frissítése, animációk letiltása indításkor,
 // - a közös értesítő sáv (toast) kezelése,
 // - összefűzi a Panel-t (bal oldali kép/szöveg), a LoginForm-ot és a RegisterForm-ot
-import React from 'react';
-import { useEffect, useRef, useState } from 'react';
-import PageTransition from '../../shared/PageTransition.jsx';
-import Standby from '../../shared/Standby.jsx';
-import LoginForm from './LoginForm.jsx';
-import RegisterForm from './RegisterForm.jsx';
-import Panel from './Panel.jsx';
-import { fields, canHover, reduceMotion } from './fields.jsx';
+import React from "react";
+import { useEffect, useRef, useState } from "react";
+import PageTransition from "../../shared/PageTransition.jsx";
+import Standby from "../../shared/Standby.jsx";
+import LoginForm from "./LoginForm.jsx";
+import RegisterForm from "./RegisterForm.jsx";
+import Panel from "./Panel.jsx";
+import { fields, canHover, reduceMotion } from "./fields.jsx";
 
 //A böngésző címsorának hash-éből kiolvassa a módot: #regisztracio = register, minden más = login
 function modeFromHash() {
-    return /regisztr/i.test(location.hash) ? 'register' : 'login';
+    return /regisztr/i.test(location.hash) ? "register" : "login";
 }
 
 export default function RegistrationApp() {
@@ -23,11 +23,11 @@ export default function RegistrationApp() {
     const startMode = useRef(modeFromHash()).current;
     const [mode, setModeState] = useState(startMode);
     const modeRef = useRef(startMode);
-    const [switched, setSwitched] = useState(startMode === 'register');
-    const [shellType, setShellType] = useState('');
+    const [switched, setSwitched] = useState(startMode === "register");
+    const [shellType, setShellType] = useState("");
     const [booting, setBooting] = useState(true);
-    const [noTrans, setNoTrans] = useState(startMode === 'register');
-    const [toastState, setToastState] = useState({ open: false, text: '', ok: false, action: null });
+    const [noTrans, setNoTrans] = useState(startMode === "register");
+    const [toastState, setToastState] = useState({ open: false, text: "", ok: false, action: null });
     //A toast eltűnését és az egyéb időzített teendőket itt tartjuk, hogy kilépéskor mind törölhető legyen
     const toastTimer = useRef(0);
     const timers = useRef([]);
@@ -67,11 +67,11 @@ export default function RegistrationApp() {
         setModeState(next);
         setSwitched(true);
         hideToast();
-        document.title = (next === 'register' ? 'Regisztráció' : 'Bejelentkezés');
+        document.title = (next === "register" ? "Regisztráció" : "Bejelentkezés");
         if (opts.history !== false) {
-            try { history.replaceState(null, '', next === 'register' ? '#regisztracio' : '#belepes'); } catch (e) {}
+            try { history.replaceState(null, "", next === "register" ? "#regisztracio" : "#belepes"); } catch (e) {}
         }
-        if (opts.focus !== false && canHover && next === 'login') {
+        if (opts.focus !== false && canHover && next === "login") {
             later(function () {
                 const first = fields.fnev_be && fields.fnev_be.input;
                 if (first && first.offsetParent !== null) {
@@ -90,14 +90,14 @@ export default function RegistrationApp() {
         window.maszekSetMode = function (m, o) { api.current.setMode(m, o); };
         //A hash megváltozott (vissza gomb vagy kézi átírás): átváltunk a megfelelő nézetre
         function onHash() { api.current.setMode(modeFromHash(), { history: false }); }
-        window.addEventListener('hashchange', onHash);
+        window.addEventListener("hashchange", onHash);
 
-        if (startMode === 'register') {
-            document.title = 'Regisztráció – MASZEK';
+        if (startMode === "register") {
+            document.title = "Regisztráció";
             requestAnimationFrame(function () { requestAnimationFrame(function () { setNoTrans(false); }); });
         }
         later(function () { setBooting(false); }, 1800);
-        if (canHover && startMode === 'login') {
+        if (canHover && startMode === "login") {
             later(function () {
                 const first = fields.fnev_be && fields.fnev_be.input;
                 if (first) {
@@ -107,7 +107,7 @@ export default function RegistrationApp() {
         }
 
         return () => {
-            window.removeEventListener('hashchange', onHash);
+            window.removeEventListener("hashchange", onHash);
             timers.current.forEach(clearTimeout);
             clearTimeout(toastTimer.current);
         };
@@ -117,7 +117,7 @@ export default function RegistrationApp() {
         <>
             <PageTransition />
 
-            <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
+            <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true" focusable="false">
                 <defs>
                     <symbol id="i-user" viewBox="0 0 24 24">
                         <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
@@ -176,20 +176,20 @@ export default function RegistrationApp() {
                 </defs>
             </svg>
 
-            <main className={'shell' + (booting ? ' is-booting' : '') + (noTrans ? ' no-trans' : '')} id="shell" data-mode={mode} data-type={shellType || undefined}>
+            <main className={"shell" + (booting ? " is-booting" : "") + (noTrans ? " no-trans" : "")} id="shell" data-mode={mode} data-type={shellType || undefined}>
                 <section className="forms">
-                    <LoginForm active={mode === 'login'} switched={switched} setMode={setMode} />
-                    <RegisterForm active={mode === 'register'} switched={switched} setMode={setMode} toast={toast} setShellType={setShellType} />
+                    <LoginForm active={mode === "login"} switched={switched} setMode={setMode} />
+                    <RegisterForm active={mode === "register"} switched={switched} setMode={setMode} toast={toast} setShellType={setShellType} />
                 </section>
 
                 <Panel setMode={setMode} />
 
-                <div className={'toast' + (toastState.open ? ' is-open' : '') + (toastState.ok ? ' is-ok' : '')} id="toast" role="status" aria-live="polite">
+                <div className={"toast" + (toastState.open ? " is-open" : "") + (toastState.ok ? " is-ok" : "")} id="toast" role="status" aria-live="polite">
                     <svg className="ico">
                         <use href="#i-check" />
                     </svg>
                     <span id="toast-text">{toastState.text}</span>
-                    <button type="button" className="toast-action" id="toast-action" hidden={!toastState.action} onClick={onToastAction}>{toastState.action ? toastState.action.label : ''}</button>
+                    <button type="button" className="toast-action" id="toast-action" hidden={!toastState.action} onClick={onToastAction}>{toastState.action ? toastState.action.label : ""}</button>
                 </div>
             </main>
             <Standby />

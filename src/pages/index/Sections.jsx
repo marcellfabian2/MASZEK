@@ -3,9 +3,9 @@
 // - Process: "Miért minket válassz" + "Hogyan működik" (megrendelő / mester váltóval)
 // - About: "Rólunk" számlálókkal és a bővebb ablak gombjával
 // - Footer: kapcsolat / feliratkozás
-import React from 'react';
-import { useState } from 'react';
-import { Reveal, Stagger, Counter } from '../../shared/reveal.jsx';
+import React from "react";
+import { useState } from "react";
+import { Reveal, Stagger, Counter } from "../../shared/reveal.jsx";
 
 //Funkciók szakasz: a kártyák egymás után jelennek meg görgetéskor (Stagger)
 export function Features() {
@@ -50,7 +50,7 @@ export function Features() {
 //Folyamat szakasz
 export function Process() {
     //Melyik nézet aktív: "user" (Megrendelőként) vagy "master" (Mesterként)
-    const [role, setRole] = useState('user');
+    const [role, setRole] = useState("user");
 
     return (
         <section className="split-section" id="folyamat">
@@ -75,17 +75,17 @@ export function Process() {
                     <Stagger as="ul" variant="left" className="checklist">
                         <li>
                             <span className="check-icon">✓</span>
-                            {' '}
+                            {" "}
                             Ellenőrzött mesterek és vállalkozások
                         </li>
                         <li>
                             <span className="check-icon">✓</span>
-                            {' '}
+                            {" "}
                             Átlátható felület és részletes profilok
                         </li>
                         <li>
                             <span className="check-icon">✓</span>
-                            {' '}
+                            {" "}
                             Széles választék a környéked szakembereiből
                         </li>
                     </Stagger>
@@ -93,10 +93,10 @@ export function Process() {
                 <div className="process-content">
                     <Reveal as="h2" variant="right">HOGYAN MŰKÖDIK A MASZEK?</Reveal>
                     <Reveal variant="right" className="role-toggle-wrap">
-                        <button className={'role-btn' + (role === 'user' ? ' active' : '')} onClick={() => setRole('user')}>Megrendelőként</button>
-                        <button className={'role-btn' + (role === 'master' ? ' active' : '')} onClick={() => setRole('master')}>Mesterként</button>
+                        <button className={"role-btn" + (role === "user" ? " active" : "")} onClick={() => setRole("user")}>Megrendelőként</button>
+                        <button className={"role-btn" + (role === "master" ? " active" : "")} onClick={() => setRole("master")}>Mesterként</button>
                     </Reveal>
-                    <Stagger variant="right" className={'process-steps role-view' + (role === 'user' ? ' active' : '')} id="view-user">
+                    <Stagger variant="right" className={"process-steps role-view" + (role === "user" ? " active" : "")} id="view-user">
                         <div className="process-step">
                             <div className="step-number">1</div>
                             <div className="step-text">
@@ -121,7 +121,7 @@ export function Process() {
                             </div>
                         </div>
                     </Stagger>
-                    <Stagger variant="right" className={'process-steps role-view' + (role === 'master' ? ' active' : '')} id="view-master">
+                    <Stagger variant="right" className={"process-steps role-view" + (role === "master" ? " active" : "")} id="view-master">
                         <div className="process-step">
                             <div className="step-number">1</div>
                             <div className="step-text">

@@ -1,8 +1,8 @@
 //A jelszó láthatóságát váltó "szemecske" gomb és a hozzá tartozó hook
 //Váltáskor a kurzor a jelszó végén marad
-import React from 'react';
-import { useState } from 'react';
-import { flushSync } from 'react-dom';
+import React from "react";
+import { useState } from "react";
+import { flushSync } from "react-dom";
 
 //A mező (useField) input-ját password <-> text típus között váltja
 export function usePasswordToggle(f) {
@@ -27,8 +27,8 @@ export function Eye({ id, eye }) {
             type="button"
             className="eye"
             data-eye={id}
-            aria-label={eye.shown ? 'Jelszó elrejtése' : 'Jelszó megjelenítése'}
-            aria-pressed={eye.shown ? 'true' : 'false'}
+            aria-label={eye.shown ? "Jelszó elrejtése" : "Jelszó megjelenítése"}
+            aria-pressed={eye.shown ? "true" : "false"}
             onClick={eye.toggle}
         >
             <svg className="eye-on"><use href="#i-eye" /></svg>

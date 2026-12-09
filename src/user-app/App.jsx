@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { useRoute } from "./router.jsx";
 import { useApp } from "./store.jsx";
 import { logout } from "./api.js";
-import logo from "./assets/logo.png";
+import logo from "./assets/maszek_fullLogo.png";
 import { Toasts } from "./ui.jsx";
 import Shell from "./Shell.jsx";
 import Home from "./pages/Home.jsx";

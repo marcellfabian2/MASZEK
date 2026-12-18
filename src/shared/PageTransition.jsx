@@ -6,10 +6,14 @@ import { arrive, finish, resetLeaving } from "./transition.js";
 
 export default function PageTransition() {
     useEffect(() => {
-        if (document.documentElement.classList.contains("pt-arrive")) arrive();
+        if (document.documentElement.classList.contains("pt-arrive")) {
+            arrive();
+        }
 
         function onPageShow(e) {
-            if (!e.persisted) return;
+            if (!e.persisted) {
+                return;
+            }
             resetLeaving();
             finish();
         }

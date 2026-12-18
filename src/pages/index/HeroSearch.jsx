@@ -5,7 +5,9 @@ import { reduceMotion } from "../../shared/reveal.jsx";
 import { norm, stem, initials, stars, searchPros, PROS } from "./data/pros.js";
 
 //Be van-e jelentkezve?
-function isAuth() { return false; }
+function isAuth() {
+    return false;
+}
 
 //A javaslatokban kiemeli (<mark>) a beírt szavakat a névben/szakmában/városban.
 function Mark({ text, q }) {
@@ -21,7 +23,9 @@ function Mark({ text, q }) {
     if (!ranges.length) {
         return text;
     }
-    ranges.sort(function (a, b) { return a[0] - b[0]; });
+    ranges.sort(function (a, b) {
+        return a[0] - b[0];
+    });
     const out = [];
     let pos = 0;
     ranges.forEach(function (r, k) {
@@ -46,7 +50,7 @@ export default function HeroSearch({ openGate }) {
 
     const [value, setValue] = useState("");
     //A javaslatok utolsó állapota: { q: keresőszó, found: összes találat, items: az első 5 }
-    const [suggest, setSuggest] = useState(null);  
+    const [suggest, setSuggest] = useState(null);
     //Nyitva van-e a javaslatlista; active: a billentyűzettel kijelölt javaslat sorszáma (-1 = nincs)
     const [open, setOpen] = useState(false);
     const [active, setActive] = useState(-1);
@@ -54,7 +58,10 @@ export default function HeroSearch({ openGate }) {
     const [results, setResults] = useState({ open: false, q: null, found: [] });
     const [selected, setSelected] = useState({});
 
-    useEffect(() => () => { clearTimeout(blurTimer.current); clearTimeout(scrollTimer.current); }, []);
+    useEffect(() => () => {
+        clearTimeout(blurTimer.current);
+        clearTimeout(scrollTimer.current);
+    }, []);
 
     //Bezárja a javaslatlistát és törli a kijelölést
     function closeSuggest() {
@@ -185,7 +192,9 @@ export default function HeroSearch({ openGate }) {
         if (!b) {
             return;
         }
-        const p = PROS.find(function (x) { return x.n === b.dataset.name; });
+        const p = PROS.find(function (x) {
+            return x.n === b.dataset.name;
+        });
         if (!p) {
             return;
         }
@@ -193,7 +202,9 @@ export default function HeroSearch({ openGate }) {
             openGate("pick", { pro: p });
             return;
         }
-        setSelected(function (s) { return { ...s, [p.n]: !s[p.n] }; });
+        setSelected(function (s) {
+            return { ...s, [p.n]: !s[p.n] };
+        });
     }
 
     //Lakat ikon a javaslatok mellett, amíg nincs bejelentkezve
@@ -214,9 +225,15 @@ export default function HeroSearch({ openGate }) {
                         placeholder="Milyen szakembert keresel? (pl. villanyszerelő, festő, stb.)"
                         ref={inputRef}
                         value={value}
-                        onChange={(e) => { setValue(e.target.value); renderSuggest(e.target.value); }}
+                        onChange={(e) => {
+                            setValue(e.target.value);
+                            renderSuggest(e.target.value);
+                        }}
                         onFocus={onFocus}
-                        onBlur={() => { clearTimeout(blurTimer.current); blurTimer.current = setTimeout(closeSuggest, 120); }}
+                        onBlur={() => {
+                            clearTimeout(blurTimer.current);
+                            blurTimer.current = setTimeout(closeSuggest, 120);
+                        }}
                         onKeyDown={onKeyDown}
                     />
                 </div>

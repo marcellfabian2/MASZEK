@@ -24,8 +24,12 @@ export function stripAccents(v) {
 //Két szó szerkesztési távolsága (elgépelés-felismeréshez, pl. gmial.com)
 function levenshtein(a, b) {
     const dp = [];
-    for (let i = 0; i <= a.length; i++) { dp[i] = [i]; }
-    for (let j = 1; j <= b.length; j++) { dp[0][j] = j; }
+    for (let i = 0; i <= a.length; i++) {
+        dp[i] = [i];
+    }
+    for (let j = 1; j <= b.length; j++) {
+        dp[0][j] = j;
+    }
     for (let i = 1; i <= a.length; i++) {
         for (let j = 1; j <= b.length; j++) {
             dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
@@ -59,9 +63,13 @@ export function checkFullName(v) {
     }
     const tokens = v.split(" ").filter(Boolean);
     let i = 0;
-    while (i < tokens.length - 1 && TITLE_RE.test(tokens[i])) i++;
+    while (i < tokens.length - 1 && TITLE_RE.test(tokens[i])) {
+        i++;
+    }
     const words = tokens.slice(i);
-    const real = words.filter(function (w) { return !INITIAL_RE.test(w) && PARTICLES.indexOf(w) === -1; });
+    const real = words.filter(function (w) {
+        return !INITIAL_RE.test(w) && PARTICLES.indexOf(w) === -1;
+    });
     if (real.length < 2) {
         return "Add meg a vezeték- és a keresztneved is (pl. Kovács Péter).";
     }
@@ -287,10 +295,14 @@ export function checkEmail(v) {
         return "A szolgáltató neve után pont és végződés kell (pl. gmail.com).";
     }
     const labels = domain.split(".");
-    if (labels.some(function (l) { return !l; })) {
+    if (labels.some(function (l) {
+        return !l;
+    })) {
         return "A szolgáltató neve után nem állhat üres rész vagy dupla pont.";
     }
-    if (labels.some(function (l) { return l.length > 63 || !DOMAIN_LABEL_RE.test(l); })) {
+    if (labels.some(function (l) {
+        return l.length > 63 || !DOMAIN_LABEL_RE.test(l);
+    })) {
         return "A szolgáltató neve nem megfelelő (pl. gmail.com).";
     }
     if (!/^\p{L}{2,}$/u.test(labels[labels.length - 1])) {
@@ -342,10 +354,18 @@ export function checkUsername(v) {
 
 //A jelszó-szabályok ellenőrzői, a hiányzó szabályok magyar neve, tiltott gyakori szavak és sorozatok
 export const PW_RULES = {
-    hossz: function (v) { return v.length >= 8; },
-    nagybetu: function (v) { return /\p{Lu}/u.test(v); },
-    szam: function (v) { return /[0-9]/.test(v); },
-    specialis: function (v) { return /[^\p{L}\p{N}\s]/u.test(v); }
+    hossz: function (v) {
+        return v.length >= 8;
+    },
+    nagybetu: function (v) {
+        return /\p{Lu}/u.test(v);
+    },
+    szam: function (v) {
+        return /[0-9]/.test(v);
+    },
+    specialis: function (v) {
+        return /[^\p{L}\p{N}\s]/u.test(v);
+    }
 };
 export const PW_MISSING = { hossz: "legalább 8 karakter", nagybetu: "nagybetű", szam: "szám", specialis: "speciális karakter" };
 const COMMON_WORDS = ["jelszo", "password", "qwerty", "qwertz", "asdf", "asdfgh", "maszek", "admin", "welcome", "letmein", "iloveyou",
@@ -378,9 +398,13 @@ export function checkPassword(v, getUsername) {
     if (/^\s|\s$/.test(v)) {
         return "A jelszó ne kezdődjön és ne végződjön szóközzel.";
     }
-    const missing = Object.keys(PW_RULES).filter(function (k) { return !PW_RULES[k](v); });
+    const missing = Object.keys(PW_RULES).filter(function (k) {
+        return !PW_RULES[k](v);
+    });
     if (missing.length) {
-        return "Még hiányzik: " + missing.map(function (k) { return PW_MISSING[k]; }).join(", ") + ".";
+        return "Még hiányzik: " + missing.map(function (k) {
+            return PW_MISSING[k];
+        }).join(", ") + ".";
     }
     if (v.length > 64) {
         return "A jelszó legfeljebb 64 karakter lehet.";
@@ -404,7 +428,9 @@ export function titleCaseName(v) {
         if (i > 0 && PARTICLES.indexOf(w) !== -1) {
             return w;
         }
-        return w.replace(/(^|[-"])(\p{Ll})/gu, function (m, sep, ch) { return sep + ch.toUpperCase(); });
+        return w.replace(/(^|[-"])(\p{Ll})/gu, function (m, sep, ch) {
+            return sep + ch.toUpperCase();
+        });
     }).join(" ");
 }
 
@@ -463,7 +489,9 @@ export function noSpaceFormat(el, when) {
         const cleaned = before.replace(/\s+/g, "");
         if (cleaned !== before) {
             el.value = cleaned;
-            try { el.setSelectionRange(pos - 1, pos - 1); } catch (e) {}
+            try {
+                el.setSelectionRange(pos - 1, pos - 1);
+            } catch (e) { }
         }
     }
 }

@@ -6,15 +6,21 @@ import { FavButton, Hero, openBook, openMaster, openTopUp } from "../components.
 import { MASTERS, POPULAR, TRADES, dateLabel, estimate, fmtFt, fmtNum, initials, masterById, slotLabel, timeAgo, tradeById, DOW_3, fromIso, todayIso } from "../data.js";
 import { href, } from "../router.jsx";
 
-function greet(){
+function greet() {
     const h = new Date().getHours();
-    if(h < 5) return "Jó éjszakát";
-    if(h < 10) return "Jó reggelt";
-    if(h < 18) return "Szia";
+    if (h < 5) {
+        return "Jó éjszakát";
+    }
+    if (h < 10) {
+        return "Jó reggelt";
+    }
+    if (h < 18) {
+        return "Szia";
+    }
     return "Jó estét";
 }
 
-export default function Home({ route }){
+export default function Home({ route }) {
     const { state } = useApp();
     const ref = useReveal();
     const first = state.user.name.trim().split(" ").slice(-1)[0];
@@ -34,21 +40,21 @@ export default function Home({ route }){
 
     const recommended = useMemo(() => [...MASTERS].sort((a, b) => (state.favs.includes(b.id) ? 1 : 0) - (state.favs.includes(a.id) ? 1 : 0) || b.rating - a.rating || a.distance - b.distance).slice(0, 4), [state.favs]);
 
-    return(
+    return (
         <div ref={ref} className="page-grow">
             <Hero tall
-            title={first ? `${greet()}, ${first}!` : `${greet()}!`} accent="Milyen munkához keresel mestert?"
-            text="Keress szakembert, kérj ajánlatot vagy foglalj időpontot, minden egy helyen, átlátható árakkal."
-            aside={<NextCard job={next} active={active.length} offers={offersN} />}>
-            <form className="searchbar" onSubmit={submit}>
-                <label className="sb-f sb-grow"><Icon name="search" size={20} /><input list="trade-list" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Milyen szakembert keresel?" placeholder="Pl. villanyszerelő, festő" /></label>
-                <datalist id="trade-list">{TRADES.map((t) => <option key={t.id} value={t.label} />)}</datalist>
-                <label className="sb-f"><Icon name="pin" size={20} /><input value={city} onChange={(e) => setCity(e.target.value)} aria-label="Település" placeholder="Település" /></label>
-                <button className="btn btn-primary btn-lg" type="submit">Keresés</button>
-            </form>
+                title={first ? `${greet()}, ${first}!` : `${greet()}!`} accent="Milyen munkához keresel mestert?"
+                text="Keress szakembert, kérj ajánlatot vagy foglalj időpontot, minden egy helyen, átlátható árakkal."
+                aside={<NextCard job={next} active={active.length} offers={offersN} />}>
+                <form className="searchbar" onSubmit={submit}>
+                    <label className="sb-f sb-grow"><Icon name="search" size={20} /><input list="trade-list" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Milyen szakembert keresel?" placeholder="Pl. villanyszerelő, festő" /></label>
+                    <datalist id="trade-list">{TRADES.map((t) => <option key={t.id} value={t.label} />)}</datalist>
+                    <label className="sb-f"><Icon name="pin" size={20} /><input value={city} onChange={(e) => setCity(e.target.value)} aria-label="Település" placeholder="Település" /></label>
+                    <button className="btn btn-primary btn-lg" type="submit">Keresés</button>
+                </form>
             <div className="chips-row hero-chips">
-                {TRADES.slice(0, 5).map((t) => <a key={t.id} className="chip chip-w" href={href(`/mesterek?t=${t.id}`)}>{t.label}</a>)}
-                <a className="chip chip-w chip-solid" href={href("/mesterek")}>Mind a 30 szakma</a>
+                    {TRADES.slice(0, 5).map((t) => <a key={t.id} className="chip chip-w" href={href(`/mesterek?t=${t.id}`)}>{t.label}</a>)}
+                    <a className="chip chip-w chip-solid" href={href("/mesterek")}>Mind a 30 szakma</a>
             </div>
             </Hero>
             <section className="sec sec-first">
@@ -96,11 +102,14 @@ export default function Home({ route }){
                 <div className="wrap">
                     <div data-reveal><h2 className="h2">Népszerű szakmák</h2><p className="sub sec-sub">Amit most a legtöbben keresnek a környéken.</p></div>
                     <div className="grid-6">
-                        {POPULAR.map((p) => { const t = tradeById(p.id); return (
+                        {POPULAR.map((p) => {
+                            const t = tradeById(p.id);
+                            return (
                             <a key={p.id} data-reveal className="trade-tile" href={href(`/mesterek?t=${t.id}`)}>
-                                <span className="trade-ic"><Icon path={t.icon} size={26} /></span><b>{t.label}</b><span className="sub-s">{MASTERS.filter((m) => m.trade === t.id).length} mester</span>
+                                    <span className="trade-ic"><Icon path={t.icon} size={26} /></span><b>{t.label}</b><span className="sub-s">{MASTERS.filter((m) => m.trade === t.id).length} mester</span>
                             </a>
-                        ); })}
+                        );
+                        })}
                     </div>
                 </div>
             </section>
@@ -127,7 +136,7 @@ export default function Home({ route }){
     );
 }
 
-function NextCard({ job, active, offers }){
+function NextCard({ job, active, offers }) {
     if(!job){
         return(
             <div className="glass next-empty">
@@ -157,32 +166,38 @@ function NextCard({ job, active, offers }){
         </>
     );
 }
-function Num({ n }) { const v = useCountUp(n, 900); return <>{Math.round(v)}</>; }
+function Num({ n }) {
+    const v = useCountUp(n, 900);
+    return <>{Math.round(v)}</>;
+}
 
-function MessagesCard(props){
+function MessagesCard(props) {
     const { state } = useApp();
     const list = state.jobs.filter((j) => j.messages.length).map((j) => ({ j, last: j.messages[j.messages.length - 1] })).sort((a, b) => b.last.ts - a.last.ts).slice(0, 3);
-    return(
+    return (
         <div className="card pad panel" {...props}>
             <div className="panel-head"><h3 className="h3-s">Üzenetek</h3><a className="link-s" href={href("/megbizasaim")}>Összes →</a></div>
             <div className="stack-s">
                 {list.length === 0 && <p className="sub-s">Még nincs üzeneted. A chat akkor indul, ha egy mesterrel megbízást kötsz.</p>}
-                {list.map(({ j, last }) => { const m = masterById(j.masterId); return(
+                {list.map(({ j, last }) => {
+                    const m = masterById(j.masterId);
+                    return(
                     <a key={j.id} className="msg-row" href={href(`/megbizasaim?j=${j.id}&chat=1`)}>
-                        <Avatar text={initials(m.name)} size={44} />
-                        <span className="msg-body"><b>{m.name}</b><span className="ell">{last.from === "me" ? "Te: " : ""}{last.text}</span></span>
+                            <Avatar text={initials(m.name)} size={44} />
+                            <span className="msg-body"><b>{m.name}</b><span className="ell">{last.from === "me" ? "Te: " : ""}{last.text}</span></span>
                         <span className="msg-meta"><small>{timeAgo(last.ts)}</small>{j.unread > 0 && <i className="unread">{j.unread}</i>}</span>
-                    </a>
-                ); })}
+                        </a>
+                    );
+                })}
             </div>
         </div>
     );
 }
 
-function WalletCard(props){
+function WalletCard(props) {
     const { state } = useApp();
     const v = useCountUp(state.wallet.balance);
-    return(
+    return (
         <div className="card pad panel" {...props}>
             <div className="panel-head"><h3 className="h3-s">Tárcád</h3><a className="link-s" href={href("/profil?s=tarca")}>Előzmények →</a></div>
             <div className="big-money">{fmtFt(v)}</div>
@@ -196,30 +211,33 @@ function WalletCard(props){
     );
 }
 
-function EventsCard(props){
+function EventsCard(props) {
     const { state } = useApp();
     const t = todayIso();
     const ev = [
         ...state.jobs.filter((j) => j.status === "progress" && j.date && j.date >= t).map((j) => ({ id: j.id, date: j.date, time: j.time, title: j.title, meta: masterById(j.masterId).name })),
         ...state.events.filter((e) => e.date >= t).map((e) => ({ id: e.id, date: e.date, time: e.time, title: e.title, meta: e.meta }))
     ].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 3);
-    return(
+    return (
         <div className="card pad panel" {...props}>
             <div className="panel-head"><h3 className="h3-s">Közelgő időpontok</h3><a className="link-s" href={href("/naptar")}>Naptár →</a></div>
             <div className="stack-s">
                 {ev.length === 0 && <p className="sub-s">Nincs közelgő időpontod.</p>}
-                {ev.map((e) => { const d = fromIso(e.date); return(
-                    <a key={e.id} className="ev-row" href={href("/naptar")}>
+                {ev.map((e) => {
+                    const d = fromIso(e.date);
+                    return (
+                        <a key={e.id} className="ev-row" href={href("/naptar")}>
                         <span className="datebox datebox-s"><small>{DOW_3[d.getDay()]}</small><b>{d.getDate()}</b></span>
-                        <span><b>{e.title}</b><small>{dateLabel(e.date)} {e.time} · {e.meta}</small></span>
-                    </a>
-                ); })}
+                            <span><b>{e.title}</b><small>{dateLabel(e.date)} {e.time} · {e.meta}</small></span>
+                        </a>
+                    );
+                })}
             </div>
         </div>
     );
 }
 
-function Estimator(){
+function Estimator() {
     const { state } = useApp();
     const [trade, setTrade] = useState("festes");
     const [area, setArea] = useState(45);

@@ -14,11 +14,17 @@ const mqMobile = window.matchMedia("(max-width: 640px)");
 const mqTablet = window.matchMedia("(min-width: 641px) and (max-width: 1024px)");
 const canHover = window.matchMedia("(hover: hover)").matches;
 //Hány kártya fér egy oldalra az aktuális méretnél
-function perPage() { return mqMobile.matches ? 1 : (mqTablet.matches ? 2 : 3); }
+function perPage() {
+    return mqMobile.matches ? 1 : (mqTablet.matches ? 2 : 3);
+}
 //Mennyi idő után lapoz automatikusan
-function rotateMs() { return mqMobile.matches ? 8000 : 20000; }
+function rotateMs() {
+    return mqMobile.matches ? 8000 : 20000;
+}
 //Oldalra csúsztatós (mobil/tablet) vagy kicserélődő (asztali) animáció kell?
-function isSlide() { return mqMobile.matches || mqTablet.matches; }
+function isSlide() {
+    return mqMobile.matches || mqTablet.matches;
+}
 
 //Egy kártya tartalma: ikon, név, leírás, "Szakember (N)" gomb
 function TradeBody({ t }) {
@@ -117,7 +123,9 @@ export default function Services() {
                 { transform: "translateX(0)", opacity: 1 }
             ], { duration: dur * 1.2, easing: "ease-out" });
             out.cancel();
-            inn.onfinish = function () { s.swapping = false; };
+            inn.onfinish = function () {
+                s.swapping = false;
+            };
         };
     }
 
@@ -134,12 +142,16 @@ export default function Services() {
         s.swapping = true;
         s.elapsed = 0;
         holdHeight();
-        setView(function (v) { return { ...v, reveal: false, leaving: true }; });
+        setView(function (v) {
+            return { ...v, reveal: false, leaving: true };
+        });
         later(function () {
             s.current = page;
             showPage(page, "swap-in");
             holdHeight();
-            later(function () { s.swapping = false; }, reduceMotion ? 0 : 1000);
+            later(function () {
+                s.swapping = false;
+            }, reduceMotion ? 0 : 1000);
         }, reduceMotion ? 0 : 750);
     }
 
@@ -148,7 +160,10 @@ export default function Services() {
         const s = st.current;
         s.pp = perPage();
         s.pages = Math.ceil(TRADES.length / s.pp);
-        s.current = 0; s.elapsed = 0; s.maxHeight = 0; s.swapping = false;
+        s.current = 0;
+        s.elapsed = 0;
+        s.maxHeight = 0;
+        s.swapping = false;
         gridRef.current.style.minHeight = "";
         flushSync(function () {
             setLayout({ pp: s.pp, pages: s.pages, compact: mqMobile.matches });
@@ -173,10 +188,14 @@ export default function Services() {
 
         function listen(target, type, handler, opts) {
             target.addEventListener(type, handler, opts);
-            cleanups.push(function () { target.removeEventListener(type, handler, opts); });
+            cleanups.push(function () {
+                target.removeEventListener(type, handler, opts);
+            });
         }
 
-        const onMq = function () { api.current.relayout(); };
+        const onMq = function () {
+            api.current.relayout();
+        };
         mqMobile.addEventListener("change", onMq);
         mqTablet.addEventListener("change", onMq);
         cleanups.push(function () {
@@ -203,7 +222,9 @@ export default function Services() {
                     return;
                 }
                 drag.active = true;
-                try { g.setPointerCapture(e.pointerId); } catch (_) {}
+                try {
+                    g.setPointerCapture(e.pointerId);
+                } catch (_) { }
             }
             drag.dx = dx;
             g.style.transform = "translateX(" + dx + "px)";
@@ -220,7 +241,9 @@ export default function Services() {
                 return;
             }
             s.justDragged = true;
-            later(function () { s.justDragged = false; }, 60);
+            later(function () {
+                s.justDragged = false;
+            }, 60);
             if (Math.abs(d.dx) > Math.min(80, g.offsetWidth * 0.2) && s.pages > 1) {
                 const dir = d.dx < 0 ? 1 : -1;
                 api.current.slideTo((s.current + dir + s.pages) % s.pages, dir, d.dx, g.style.opacity);
@@ -228,7 +251,9 @@ export default function Services() {
                 g.style.transition = "transform .25s ease, opacity .25s ease";
                 g.style.transform = "";
                 g.style.opacity = "";
-                later(function () { g.style.transition = ""; }, 260);
+                later(function () {
+                    g.style.transition = "";
+                }, 260);
             }
         }
         listen(g, "pointerup", endDrag);
@@ -249,17 +274,27 @@ export default function Services() {
             }
         }, { threshold: 0.35 });
         io.observe(g);
-        cleanups.push(function () { io.disconnect(); });
+        cleanups.push(function () {
+            io.disconnect();
+        });
 
         //Egér fölött / fókusz alatt az automatikus lapozás megáll
         if (canHover) {
             ["mouseenter", "focusin"].forEach(function (ev) {
-                listen(g, ev, function () { s.hovered = true; });
-                listen(pager, ev, function () { s.hovered = true; });
+                listen(g, ev, function () {
+                    s.hovered = true;
+                });
+                listen(pager, ev, function () {
+                    s.hovered = true;
+                });
             });
             ["mouseleave", "focusout"].forEach(function (ev) {
-                listen(g, ev, function () { s.hovered = false; });
-                listen(pager, ev, function () { s.hovered = false; });
+                listen(g, ev, function () {
+                    s.hovered = false;
+                });
+                listen(pager, ev, function () {
+                    s.hovered = false;
+                });
             });
         }
 
@@ -282,10 +317,14 @@ export default function Services() {
             }
             raf = requestAnimationFrame(tick);
         })(last);
-        cleanups.push(function () { cancelAnimationFrame(raf); });
+        cleanups.push(function () {
+            cancelAnimationFrame(raf);
+        });
 
         return () => {
-            cleanups.forEach(function (fn) { fn(); });
+            cleanups.forEach(function (fn) {
+                fn();
+            });
             timers.current.forEach(clearTimeout);
             timers.current = [];
         };
@@ -340,7 +379,9 @@ export default function Services() {
                             onClick={() => goTo(p)}
                             key={p}
                         >
-                            <i ref={(el) => { dotFills.current[p] = el; }} />
+                            <i ref={(el) => {
+                                dotFills.current[p] = el;
+                            }} />
                         </button>
                     ))}
                     <span className="pager-count">{view.page + 1} / {layout.pages}</span>

@@ -32,23 +32,37 @@ export function norm(v) {
         .replace(/ő/g, "o").replace(/ű/g, "u");
 }
 export function stem(t) {
-    if (t.length >= 7) return t.slice(0, -2);
-    if (t.length >= 4) return t.slice(0, -1);
+    if (t.length >= 7) {
+        return t.slice(0, -2);
+    }
+    if (t.length >= 4) {
+        return t.slice(0, -1);
+    }
     return t;
 }
 export function initials(name) {
-    return name.split(" ").map(function (w) { return w.charAt(0); }).slice(0, 2).join("");
+    return name.split(" ").map(function (w) {
+        return w.charAt(0);
+    }).slice(0, 2).join("");
 }
 export function stars(r) {
     return "★ " + r.toFixed(1).replace(".", ",");
 }
 
-PROS.forEach(function (p) { p.hay = norm([p.n, p.t, p.k, p.c].join(" ")); });
+PROS.forEach(function (p) {
+    p.hay = norm([p.n, p.t, p.k, p.c].join(" "));
+});
 
 export function searchPros(q) {
     const tokens = norm(q).split(/\s+/).filter(Boolean).map(stem);
-    if (!tokens.length) return [];
+    if (!tokens.length) {
+        return [];
+    }
     return PROS.filter(function (p) {
-        return tokens.every(function (t) { return p.hay.indexOf(t) !== -1; });
-    }).sort(function (a, b) { return b.r - a.r || b.j - a.j; });
+        return tokens.every(function (t) {
+            return p.hay.indexOf(t) !== -1;
+        });
+    }).sort(function (a, b) {
+        return b.r - a.r || b.j - a.j;
+    });
 }

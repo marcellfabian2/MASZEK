@@ -3,7 +3,9 @@ import React from "react";
 import HeroSearch from "./HeroSearch.jsx";
 
 //Be van-e jelentkezve a felhasználó?
-function isAuth() { return false; }
+function isAuth() {
+    return false;
+}
 
 export default function Hero({ openGate }) {
     //"VÁGJUNK BELE": bejelentkezve a szolgáltatásokhoz görget, egyébként a belépést kérő ablakot nyitja

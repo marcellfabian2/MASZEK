@@ -19,10 +19,12 @@ function getRevealObserver() {
     if (!revealObserver) {
         revealObserver = new IntersectionObserver(function (entries) {
             const visible = entries
-                .filter(function (e) { return e.isIntersecting; })
+                .filter(function (e) {
+                    return e.isIntersecting;
+                })
                 .sort(function (a, b) {
                     return (a.boundingClientRect.top - b.boundingClientRect.top) ||
-                                  (a.boundingClientRect.left - b.boundingClientRect.left);
+                        (a.boundingClientRect.left - b.boundingClientRect.left);
                 });
             visible.forEach(function (entry, i) {
                 const el = entry.target;
@@ -49,7 +51,9 @@ export function Reveal({ as: Tag = "div", variant = "", className, children, ...
         if (!canObserve || !el) {
             return undefined;
         }
-        revealHandlers.set(el, function () { setVisible(true); });
+        revealHandlers.set(el, function () {
+            setVisible(true);
+        });
         getRevealObserver().observe(el);
         return () => {
             revealHandlers.delete(el);

@@ -59,7 +59,9 @@ export default function Standby() {
         activeRef.current = true;
         setBuilt(true);
         setClock(clockStrings());
-        clockTimerRef.current = setInterval(function () { setClock(clockStrings()); }, 1000);
+        clockTimerRef.current = setInterval(function () {
+            setClock(clockStrings());
+        }, 1000);
         setOn(true);
         if (document.activeElement && document.activeElement.blur) {
             document.activeElement.blur();

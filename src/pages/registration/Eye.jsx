@@ -7,15 +7,21 @@ import { flushSync } from "react-dom";
 //A mező (useField) input-ját password <-> text típus között váltja
 export function usePasswordToggle(f) {
     const [shown, setShown] = useState(false);
-    f.resetEye = function () { setShown(false); };
+    f.resetEye = function () {
+        setShown(false);
+    };
     //Váltás: a típus és a szemecske ikon cseréje, a fókusz és a kurzor visszaállítása
     function toggle() {
         const show = !shown;
-        flushSync(function () { setShown(show); });
+        flushSync(function () {
+            setShown(show);
+        });
         const input = f.input;
         input.focus({ preventScroll: true });
         const len = input.value.length;
-        try { input.setSelectionRange(len, len); } catch (e) {}
+        try {
+            input.setSelectionRange(len, len);
+        } catch (e) { }
     }
     return { shown, toggle };
 }

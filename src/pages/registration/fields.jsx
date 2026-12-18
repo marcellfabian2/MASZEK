@@ -9,7 +9,11 @@ import { flushSync } from "react-dom";
 
 export const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const canHover = window.matchMedia("(hover: hover)").matches;
-export const wait = function (ms) { return new Promise(function (r) { setTimeout(r, reduceMotion ? 0 : ms); }); };
+export const wait = function (ms) {
+    return new Promise(function (r) {
+        setTimeout(r, reduceMotion ? 0 : ms);
+    });
+};
 
 //A mezők nyilvántartása: { azonosító: mező-objektum }
 export const fields = {};
@@ -19,13 +23,17 @@ export function useShake(ref) {
     const [on, setOn] = useState(false);
     const timer = useRef(0);
     const shake = useCallback(function () {
-        flushSync(function () { setOn(false); });
+        flushSync(function () {
+            setOn(false);
+        });
         if (ref.current) {
             void ref.current.offsetWidth;
         }
         setOn(true);
         clearTimeout(timer.current);
-        timer.current = setTimeout(function () { setOn(false); }, 650);
+        timer.current = setTimeout(function () {
+            setOn(false);
+        }, 650);
     }, [ref]);
     useEffect(() => () => clearTimeout(timer.current), []);
     return [on, shake];

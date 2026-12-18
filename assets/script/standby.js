@@ -82,15 +82,21 @@
     }
 
     function enter() {
-        if (active) return;
-        if (!overlay) build();
+        if (active) {
+            return;
+        }
+        if (!overlay) {
+            build();
+        }
         active = true;
         overlay.setAttribute('aria-hidden', 'false');
         tickClock();
         clockTimer = setInterval(tickClock, 1000);
         void overlay.offsetWidth;
         overlay.classList.add('is-on');
-        if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur();
+        if (doc.activeElement && doc.activeElement.blur) {
+            doc.activeElement.blur();
+        }
     }
 
     function leave() {
@@ -126,7 +132,9 @@
     }, true);
 
     doc.addEventListener('visibilitychange', function () {
-        if (!doc.hidden) arm();
+        if (!doc.hidden) {
+            arm();
+        }
     });
 
     window.maszekStandby = { enter: enter, leave: leave };

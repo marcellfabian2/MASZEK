@@ -49,165 +49,210 @@ export const ICONS = {
     info: "M12 8h.01M11 12h1v5h1M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"
 };
 
-export function Icon({ name, path, size = 20, fill = "none", stroke = 2, className, style }){
-    return(
+export function Icon({ name, path, size = 20, fill = "none", stroke = 2, className, style }) {
+    return (
         <svg className={className} style={style} width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d={path || ICONS[name]} />
         </svg>
     );
 }
 
-export function Avatar({ text, size = 48, tone = "soft", online }){
-  return(
-    <span className={`avatar avatar-${tone}`} style={{ width: size, height: size, fontSize: size * 0.36 }}>
+export function Avatar({ text, size = 48, tone = "soft", online }) {
+    return (
+        <span className={`avatar avatar-${tone}`} style={{ width: size, height: size, fontSize: size * 0.36 }}>
       {text}
       {online && <i className="avatar-dot" />}
     </span>
-  );
+    );
 }
 
-export function Stars({ value, size = 14 }){
-  return(
-    <span className="stars" aria-label={`${value} csillag az 5-ből`}>
+export function Stars({ value, size = 14 }) {
+    return (
+        <span className="stars" aria-label={`${value} csillag az 5-ből`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name="star" size={size} fill={i <= Math.round(value) ? "#E08A2B" : "none"} stroke={1.6} style={{ color: i <= Math.round(value) ? "#E08A2B" : "#B4B2A9" }} />
-      ))}
+                <Icon key={i} name="star" size={size} fill={i <= Math.round(value) ? "#E08A2B" : "none"} stroke={1.6} style={{ color: i <= Math.round(value) ? "#E08A2B" : "#B4B2A9" }} />
+            ))}
     </span>
-  );
+    );
 }
 
-export function Toggle({ on, onChange, label }){
-  return(
-    <button type="button" role="switch" aria-checked={on} aria-label={label} className={`toggle ${on ? "is-on" : ""}`} onClick={() => onChange(!on)}>
+export function Toggle({ on, onChange, label }) {
+    return (
+        <button type="button" role="switch" aria-checked={on} aria-label={label} className={`toggle ${on ? "is-on" : ""}`} onClick={() => onChange(!on)}>
       <i />
     </button>
-  );
+    );
 }
 
-export function Check({ on, onChange, children, count }){
-  return(
-    <label className="check">
+export function Check({ on, onChange, children, count }) {
+    return (
+        <label className="check">
       <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
       <span className="check-box"><Icon name="check" size={12} stroke={4} /></span>
       <span className="check-label">{children}</span>
       {count !== undefined && <span className="check-count">{count}</span>}
     </label>
-  );
+    );
 }
 
-export function Modal({ open, onClose, title, children, wide, footer }){
-  const [mounted, setMounted] = useState(open);
-  const [show, setShow] = useState(false);
-  const boxRef = useRef(null);
-  useEffect(() => {
-    if(open){
-      setMounted(true);
-      const r = requestAnimationFrame(() => setShow(true));
-      return () => cancelAnimationFrame(r);
+export function Modal({ open, onClose, title, children, wide, footer }) {
+    const [mounted, setMounted] = useState(open);
+    const [show, setShow] = useState(false);
+    const boxRef = useRef(null);
+    useEffect(() => {
+        if (open) {
+            setMounted(true);
+            const r = requestAnimationFrame(() => setShow(true));
+            return () => cancelAnimationFrame(r);
+        }
+        setShow(false);
+        const t = setTimeout(() => setMounted(false), 260);
+        return () => clearTimeout(t);
+    }, [open]);
+    useEffect(() => {
+        if (!open) {
+            return undefined;
+        }
+        const prev = document.activeElement;
+        const on = (e) => {
+            if (e.key === "Escape") {
+                onClose();
+            }
+        };
+        document.addEventListener("keydown", on);
+        document.body.style.overflow = "hidden";
+        setTimeout(() => {
+            const f = boxRef.current && boxRef.current.querySelector("input, select, textarea, button.btn-primary");
+            if (f) {
+                f.focus();
+            }
+        }, 60);
+        return () => {
+            document.removeEventListener("keydown", on);
+            document.body.style.overflow = "";
+            if (prev && prev.focus) {
+                prev.focus();
+            }
+        };
+    }, [open, onClose]);
+    if (!mounted) {
+        return null;
     }
-    setShow(false);
-    const t = setTimeout(() => setMounted(false), 260);
-    return () => clearTimeout(t);
-  }, [open]);
-  useEffect(() => {
-    if(!open) return undefined;
-    const prev = document.activeElement;
-    const on = (e) => { if (e.key === "Escape") onClose(); };
-    document.addEventListener("keydown", on);
-    document.body.style.overflow = "hidden";
-    setTimeout(() => { const f = boxRef.current && boxRef.current.querySelector("input, select, textarea, button.btn-primary"); if (f) f.focus(); }, 60);
-    return () => { document.removeEventListener("keydown", on); document.body.style.overflow = ""; if (prev && prev.focus) prev.focus(); };
-  }, [open, onClose]);
-  if(!mounted) return null;
-  return createPortal(
-    <div className={`modal-wrap ${show ? "is-open" : ""}`} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    return createPortal(
+    <div className={`modal-wrap ${show ? "is-open" : ""}`} onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+        onClose();
+            }
+        }}>
       <div className={`modal ${wide ? "modal-wide" : ""}`} role="dialog" aria-modal="true" aria-label={title} ref={boxRef}>
-        <div className="modal-head">
+                <div className="modal-head">
           <h2>{title}</h2>
           <button type="button" className="icon-btn" aria-label="Bezárás" onClick={onClose}><Icon name="x" size={18} stroke={2.4} /></button>
-        </div>
-        <div className="modal-body">{children}</div>
-        {footer && <div className="modal-foot">{footer}</div>}
-      </div>
-    </div>,
-    document.body
-  );
+                </div>
+                <div className="modal-body">{children}</div>
+                {footer && <div className="modal-foot">{footer}</div>}
+            </div>
+        </div>,
+        document.body
+    );
 }
 
-export function Toasts(){
-  const { toasts, dismissToast } = useApp();
-  return createPortal(
-    <div className="toasts" aria-live="polite">
-      {toasts.map((t) => (
-        <button type="button" key={t.id} className={`toast toast-${t.kind}`} onClick={() => dismissToast(t.id)}>
-          <Icon name={t.kind === "info" ? "info" : t.kind === "err" ? "x" : "check"} size={18} stroke={2.6} />
-          <span>{t.text}</span>
-        </button>
-      ))}
-    </div>,
-    document.body
-  );
+export function Toasts() {
+    const { toasts, dismissToast } = useApp();
+    return createPortal(
+        <div className="toasts" aria-live="polite">
+            {toasts.map((t) => (
+                <button type="button" key={t.id} className={`toast toast-${t.kind}`} onClick={() => dismissToast(t.id)}>
+                    <Icon name={t.kind === "info" ? "info" : t.kind === "err" ? "x" : "check"} size={18} stroke={2.6} />
+                    <span>{t.text}</span>
+                </button>
+            ))}
+        </div>,
+        document.body
+    );
 }
 
-export function useCountUp(value, ms = 700){
-  const [v, setV] = useState(value);
-  const prev = useRef(value);
-  useEffect(() => {
-    const from = prev.current;
-    const to = value;
-    if(from === to) return undefined;
-    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){ 
-      setV(to); prev.current = to; return undefined; 
-    }
-    const start = performance.now();
-    let raf;
-    const tick = (t) => {
-      const p = Math.min(1, (t - start) / ms);
-      const e = 1 - Math.pow(1 - p, 3);
-      setV(from + (to - from) * e);
-      if(p < 1) raf = requestAnimationFrame(tick); else prev.current = to;
-    };
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); prev.current = to; };
-  }, [value, ms]);
-  return v;
+export function useCountUp(value, ms = 700) {
+    const [v, setV] = useState(value);
+    const prev = useRef(value);
+    useEffect(() => {
+        const from = prev.current;
+        const to = value;
+        if (from === to) {
+            return undefined;
+        }
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            setV(to);
+            prev.current = to;
+            return undefined;
+        }
+        const start = performance.now();
+        let raf;
+        const tick = (t) => {
+            const p = Math.min(1, (t - start) / ms);
+            const e = 1 - Math.pow(1 - p, 3);
+            setV(from + (to - from) * e);
+            if (p < 1) {
+                raf = requestAnimationFrame(tick);
+            } else {
+                prev.current = to;
+            }
+        };
+        raf = requestAnimationFrame(tick);
+        return () => {
+            cancelAnimationFrame(raf);
+            prev.current = to;
+        };
+    }, [value, ms]);
+    return v;
 }
 
-export function useReveal(){
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if(!el) return undefined;
-    const items = el.querySelectorAll("[data-reveal]");
-    if(!("IntersectionObserver" in window)){ 
-      items.forEach((i) => i.classList.add("is-in")); return undefined; 
-    }
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
-    items.forEach((i, idx) => { i.style.setProperty("--d", `${Math.min(idx % 6, 5) * 55}ms`); io.observe(i); });
-    return () => io.disconnect();
-  });
-  return ref;
+export function useReveal() {
+    const ref = useRef(null);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) {
+            return undefined;
+        }
+        const items = el.querySelectorAll("[data-reveal]");
+        if (!("IntersectionObserver" in window)) {
+            items.forEach((i) => i.classList.add("is-in"));
+            return undefined;
+        }
+        const io = new IntersectionObserver((es) => es.forEach((e) => {
+            if (e.isIntersecting) {
+                e.target.classList.add("is-in");
+                io.unobserve(e.target);
+            }
+        }), { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+        items.forEach((i, idx) => {
+        i.style.setProperty("--d", `${Math.min(idx % 6, 5) * 55}ms`);
+        io.observe(i);
+        });
+        return () => io.disconnect();
+    });
+    return ref;
 }
 
-export function Empty({ icon="search", title, text, action }){
-  return(
+export function Empty({ icon = "search", title, text, action }) {
+    return(
     <div className="empty">
-      <span className="empty-ic"><Icon name={icon} size={28} /></span>
-      <h3>{title}</h3>
-      {text && <p>{text}</p>}
-      {action}
-    </div>
+            <span className="empty-ic"><Icon name={icon} size={28} /></span>
+            <h3>{title}</h3>
+            {text && <p>{text}</p>}
+            {action}
+        </div>
   );
 }
 
-export function Segmented({ value, onChange, options, label }){
-  return(
-    <div className="seg" role="tablist" aria-label={label}>
-      {options.map((o) => (
-        <button type="button" role="tab" aria-selected={value === o.id} key={o.id} className={value === o.id ? "is-on" : ""} onClick={() => onChange(o.id)}>
-          {o.icon && <Icon name={o.icon} size={16} />}{o.label}
-        </button>
-      ))}
-    </div>
-  );
+export function Segmented({ value, onChange, options, label }) {
+    return (
+        <div className="seg" role="tablist" aria-label={label}>
+            {options.map((o) => (
+                <button type="button" role="tab" aria-selected={value === o.id} key={o.id} className={value === o.id ? "is-on" : ""} onClick={() => onChange(o.id)}>
+                    {o.icon && <Icon name={o.icon} size={16} />}{o.label}
+                </button>
+            ))}
+        </div>
+    );
 }

@@ -16,7 +16,9 @@ export default function LoginForm({ active, switched, setMode }) {
     btnRef.current = btn;
 
     //Elrejti a hibasávot
-    function hideAlert() { setAlert((a) => ({ ...a, open: false })); }
+    function hideAlert() {
+        setAlert((a) => ({ ...a, open: false }));
+    }
     //Hibasáv megjelenítése szöveggel és opcionális gombbal (pl. "Regisztráció")
     function showAlert(text, action) {
         setAlert({ open: true, text: text, action: action || null });
@@ -26,14 +28,20 @@ export default function LoginForm({ active, switched, setMode }) {
     //Felhasználónév mező: csak annyit ellenőriz, hogy ki van-e töltve
     const lUser = useField("fnev_be", {
         quiet: true,
-        check: function (v) { return v ? "" : "Add meg a felhasználónevedet."; },
+        check: function (v) {
+            return v ? "" : "Add meg a felhasználónevedet.";
+        },
         onInput: hideAlert
     });
     //Jelszó mező: csak annyit ellenőriz, hogy ki van-e töltve
     const lPass = useField("jelszo_be", {
         quiet: true,
-        read: function () { return lPass.input.value; },
-        check: function (v) { return v ? "" : "Add meg a jelszavadat."; },
+        read: function () {
+            return lPass.input.value;
+        },
+        check: function (v) {
+            return v ? "" : "Add meg a jelszavadat.";
+        },
         onInput: hideAlert
     });
     //A jelszó láthatóságát váltó szemecske
@@ -41,7 +49,10 @@ export default function LoginForm({ active, switched, setMode }) {
 
     //Sikeres belépés: a token mentése, majd átlépés a felhasználói felületre (mesternél egyelőre csak üzenet)
     async function finishLogin(user) {
-        try { localStorage.setItem(TOKEN_KEY, user.token); localStorage.setItem("maszek_tipus", user.tipus); } catch (e) {}
+        try {
+            localStorage.setItem(TOKEN_KEY, user.token);
+            localStorage.setItem("maszek_tipus", user.tipus);
+        } catch (e) { }
         if (user.tipus === "mester") {
             setBtn((b) => ({ ...b, loading: false }));
             showAlert("Üdv, " + user.nev + "! A mesterfiókod aktív, a mester felület hamarosan elérhető lesz.");

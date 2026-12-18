@@ -39,7 +39,9 @@ export function go(url, dir) {
         window.location.href = url;
         return;
     }
-    try { sessionStorage.setItem(FLAG, dir); } catch (e) {}
+    try {
+        sessionStorage.setItem(FLAG, dir);
+    } catch (e) { }
 
     overlay.classList.add("is-on");
     const logo = overlay.querySelector(".pt-inner");
@@ -51,8 +53,12 @@ export function go(url, dir) {
     }
     const a = overlay.animate([DIR[dir].from, CLOSED], { duration: 850, easing: EASE, fill: "forwards" });
     a.finished.then(function () {
-        setTimeout(function () { window.location.href = url; }, 260);
-    }, function () { window.location.href = url; });
+        setTimeout(function () {
+            window.location.href = url;
+        }, 260);
+    }, function () {
+        window.location.href = url;
+    });
 }
 window.maszekGo = go;
 
@@ -76,7 +82,9 @@ export function finish() {
     if (!overlay) {
         return;
     }
-    overlay.getAnimations({ subtree: true }).forEach(function (x) { x.cancel(); });
+    overlay.getAnimations({ subtree: true }).forEach(function (x) {
+        x.cancel();
+    });
     overlay.classList.remove("is-on");
 }
 

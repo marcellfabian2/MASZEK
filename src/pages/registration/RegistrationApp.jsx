@@ -40,7 +40,9 @@ export default function RegistrationApp() {
     }
 
     //Elrejti az értesítő sávot
-    function hideToast() { setToastState((t) => ({ ...t, open: false })); }
+    function hideToast() {
+        setToastState((t) => ({ ...t, open: false }));
+    }
     //Értesítő megjelenítése (szöveg + opcionális művelet gomb); pár másodperc után magától eltűnik
     function toast(text, opts) {
         opts = opts || {};
@@ -69,7 +71,9 @@ export default function RegistrationApp() {
         hideToast();
         document.title = (next === "register" ? "Regisztráció" : "Bejelentkezés");
         if (opts.history !== false) {
-            try { history.replaceState(null, "", next === "register" ? "#regisztracio" : "#belepes"); } catch (e) {}
+            try {
+                history.replaceState(null, "", next === "register" ? "#regisztracio" : "#belepes");
+            } catch (e) { }
         }
         if (opts.focus !== false && canHover && next === "login") {
             later(function () {
@@ -87,16 +91,26 @@ export default function RegistrationApp() {
 
     //Indításkor: a hash alapján beállítja a címet, a hashchange-et figyeli (böngésző vissza/előre), és bekapcsolja az animációkat
     useEffect(() => {
-        window.maszekSetMode = function (m, o) { api.current.setMode(m, o); };
+        window.maszekSetMode = function (m, o) {
+            api.current.setMode(m, o);
+        };
         //A hash megváltozott (vissza gomb vagy kézi átírás): átváltunk a megfelelő nézetre
-        function onHash() { api.current.setMode(modeFromHash(), { history: false }); }
+        function onHash() {
+            api.current.setMode(modeFromHash(), { history: false });
+        }
         window.addEventListener("hashchange", onHash);
 
         if (startMode === "register") {
             document.title = "Regisztráció";
-            requestAnimationFrame(function () { requestAnimationFrame(function () { setNoTrans(false); }); });
+            requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                    setNoTrans(false);
+                });
+            });
         }
-        later(function () { setBooting(false); }, 1800);
+        later(function () {
+            setBooting(false);
+        }, 1800);
         if (canHover && startMode === "login") {
             later(function () {
                 const first = fields.fnev_be && fields.fnev_be.input;

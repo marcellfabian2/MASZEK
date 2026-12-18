@@ -6,7 +6,9 @@ import { Reveal, reduceMotion } from "../../shared/reveal.jsx";
 import { TRADES } from "./data/trades.js";
 
 //Alapértelmezetten a "Festés" van kiválasztva
-const DEFAULT_TRADE = Math.max(TRADES.findIndex(function (t) { return t.s === "Festés"; }), 0);
+const DEFAULT_TRADE = Math.max(TRADES.findIndex(function (t) {
+    return t.s === "Festés";
+}), 0);
 
 //trade: kiválasztott szakma sorszáma; amount: beírt mennyiség; pulse: az eredmény felvillantásának számlálója
 export default function Calculator() {
@@ -27,7 +29,9 @@ export default function Calculator() {
     //Változáskor felvillantja az eredményt
     function bump() {
         if (!reduceMotion) {
-            setPulse(function (n) { return n + 1; });
+            setPulse(function (n) {
+                return n + 1;
+            });
         }
     }
 
@@ -40,7 +44,10 @@ export default function Calculator() {
                     <div className="calc-grid">
                         <div className="calc-field">
                             <label style={{ fontSize: "12px", fontWeight: "700", display: "block", marginBottom: "4px", color: "#FFF" }}>Szakma kiválasztása:</label>
-                            <select id="calcTrade" ref={selectRef} onChange={(e) => { setTrade(e.target.selectedIndex); bump(); }}>
+                            <select id="calcTrade" ref={selectRef} onChange={(e) => {
+                                setTrade(e.target.selectedIndex);
+                                bump();
+                            }}>
                                 {TRADES.map((t, i) => (
                                     <option value={t.p} data-unit={t.u} key={i}>{t.s + " (" + t.u + " alapon)"}</option>
                                 ))}
@@ -48,7 +55,10 @@ export default function Calculator() {
                         </div>
                         <div className="calc-field">
                             <label id="calcUnitLabel" style={{ fontSize: "12px", fontWeight: "700", display: "block", marginBottom: "4px", color: "#FFF" }}>{"Mennyiség (" + TRADES[trade].u + "):"}</label>
-                            <input type="number" id="calcAmount" value={amount} min="1" onChange={(e) => { setAmount(e.target.value); bump(); }} />
+                            <input type="number" id="calcAmount" value={amount} min="1" onChange={(e) => {
+                                setAmount(e.target.value);
+                                bump();
+                            }} />
                         </div>
                     </div>
                     <div className={"calc-result" + (pulse ? " pulse" : "")} id="calcOutput" key={pulse}>

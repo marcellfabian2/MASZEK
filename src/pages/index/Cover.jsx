@@ -48,7 +48,9 @@ export default function Cover() {
             }
             setLeaving(true);
             root.classList.remove("is-covered");
-            timers.push(setTimeout(function () { setGone(true); }, 1400));
+            timers.push(setTimeout(function () {
+                setGone(true);
+            }, 1400));
         }
 
         if (location.hash || window.scrollY > 8) {
@@ -66,10 +68,14 @@ export default function Cover() {
         const triggers = [];
         function on(target, type, handler, opts) {
             target.addEventListener(type, handler, opts);
-            triggers.push(function () { target.removeEventListener(type, handler, opts); });
+            triggers.push(function () {
+                target.removeEventListener(type, handler, opts);
+            });
         }
         function off() {
-            triggers.forEach(function (fn) { fn(); });
+            triggers.forEach(function (fn) {
+                fn();
+            });
             triggers.length = 0;
         }
         //Az első megnyitó mozdulat után leveszi a figyelőket és megnyitja az oldalt
@@ -85,7 +91,9 @@ export default function Cover() {
                 go();
             }
         }, { passive: true });
-        on(window, "touchstart", function (e) { touchY = e.touches[0].clientY; }, { passive: true });
+        on(window, "touchstart", function (e) {
+            touchY = e.touches[0].clientY;
+        }, { passive: true });
         on(window, "touchmove", function (e) {
             if (touchY !== null && touchY - e.touches[0].clientY > 24) {
                 go();

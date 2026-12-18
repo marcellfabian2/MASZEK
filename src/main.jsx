@@ -6,7 +6,7 @@ import "./styles/shell.css";
 import "./styles/pages.css";
 
 createRoot(document.getElementById("root")).render(
-  <AppProvider>
+    <AppProvider>
     <App />
   </AppProvider>
 );

@@ -37,7 +37,9 @@ const RULES = [["hossz", "8+ karakter"], ["nagybetu", "Nagybetű"], ["szam", "Sz
 const TOTAL = 4;
 function todayISO() {
     const t = new Date();
-    const p = function (n) { return String(n).padStart(2, "0"); };
+    const p = function (n) {
+        return String(n).padStart(2, "0");
+    };
     return t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate());
 }
 
@@ -157,15 +159,23 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     });
     const fNote = useField("megjegyzes", {
         quiet: true,
-        check: function () { return ""; },
+        check: function () {
+            return "";
+        },
         format: noteFormat,
-        onInput: function () { syncNote(); }
+        onInput: function () {
+            syncNote();
+        }
     });
     //Jelszó: szabályok ellenőrzése, a felhasználónévhez hasonló jelszót nem fogad el
     const fJelszo = useField("jelszo", {
-        read: function () { return fJelszo.input.value; },
+        read: function () {
+            return fJelszo.input.value;
+        },
         check: function (v) {
-            return checkPassword(v, function () { return fields.felhasznalonev ? fields.felhasznalonev.read() : ""; });
+            return checkPassword(v, function () {
+                return fields.felhasznalonev ? fields.felhasznalonev.read() : "";
+            });
         },
         onInput: function (f) {
             setPwv(f.input.value);
@@ -176,7 +186,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     });
     //Jelszó megerősítése: egyeznie kell az előzővel
     const fConfirm = useField("jelszomegegyszer", {
-        read: function () { return fConfirm.input.value; },
+        read: function () {
+            return fConfirm.input.value;
+        },
         check: function (v) {
             if (!v) {
                 return "Írd be még egyszer a jelszót.";
@@ -194,18 +206,28 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     useEffect(() => {
         const el = fields.szuldatum.input;
         const t = new Date();
-        const iso = function (d) { return d.toISOString().slice(0, 10); };
+        const iso = function (d) {
+            return d.toISOString().slice(0, 10);
+        };
         el.max = iso(t);
         el.min = iso(new Date(t.getFullYear() - 120, t.getMonth(), t.getDate()));
-        const mark = function () { el.classList.toggle("has-value", !!el.value); };
-        ["input", "change", "blur"].forEach(function (ev) { el.addEventListener(ev, mark); });
+        const mark = function () {
+            el.classList.toggle("has-value", !!el.value);
+        };
+        ["input", "change", "blur"].forEach(function (ev) {
+            el.addEventListener(ev, mark);
+        });
         mark();
-        return () => ["input", "change", "blur"].forEach(function (ev) { el.removeEventListener(ev, mark); });
+        return () => ["input", "change", "blur"].forEach(function (ev) {
+            el.removeEventListener(ev, mark);
+        });
     }, []);
 
     //A megjegyzés szövege vesszőnként darabolva (a gyorsgombok / chipek ezt használják)
     function noteTokens(v) {
-        return v.split(/,\s*/).map(function (s) { return s.trim(); }).filter(Boolean);
+        return v.split(/,\s*/).map(function (s) {
+            return s.trim();
+        }).filter(Boolean);
     }
     //A megjegyzés szövegét és a számlálót állapotba másolja
     function syncNote() {
@@ -216,7 +238,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         const ta = fields.megjegyzes.input;
         let tokens = noteTokens(ta.value);
         if (tokens.indexOf(add) !== -1) {
-            tokens = tokens.filter(function (t) { return t !== add; });
+            tokens = tokens.filter(function (t) {
+                return t !== add;
+            });
         } else {
             tokens.push(add);
         }
@@ -244,10 +268,14 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
 
     //A jelszó-szabályok teljesülése és az erősségi szint (0-4)
     const met = {};
-    Object.keys(PW_RULES).forEach(function (k) { met[k] = PW_RULES[k](pwv); });
+    Object.keys(PW_RULES).forEach(function (k) {
+        met[k] = PW_RULES[k](pwv);
+    });
     let level = 0;
     if (pwv) {
-        const count = Object.keys(met).filter(function (k) { return met[k]; }).length;
+        const count = Object.keys(met).filter(function (k) {
+            return met[k];
+        }).length;
         if (count <= 1) {
             level = 1;
         } else if (count < 4) {
@@ -266,7 +294,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
             stepsRef.current.style.height = pane.offsetHeight + "px";
         }
     }
-    useLayoutEffect(() => { syncStepsHeight(); }, [step]);
+    useLayoutEffect(() => {
+        syncStepsHeight();
+    }, [step]);
     useEffect(() => {
         let ro = null;
         if ("ResizeObserver" in window) {
@@ -291,7 +321,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
         opts = opts || {};
         stepRef.current = n;
         setStep(n);
-        setHeadKey(function (k) { return k + 1; });
+        setHeadKey(function (k) {
+            return k + 1;
+        });
         if (opts.focus !== false) {
             later(function () {
                 const first = paneRefs.current[n - 1].querySelector("input, textarea");
@@ -381,9 +413,15 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                 }
             });
         }
-        setBursts(function (b) { return b.concat(made); });
+        setBursts(function (b) {
+            return b.concat(made);
+        });
         later(function () {
-            setBursts(function (b) { return b.filter(function (x) { return made.indexOf(x) === -1; }); });
+            setBursts(function (b) {
+                return b.filter(function (x) {
+                    return made.indexOf(x) === -1;
+                });
+            });
         }, 1100);
     }
 
@@ -405,7 +443,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     async function submitRegistration() {
         loadingRef.current = true;
         setLoading(true);
-        const val = function (id) { return fields[id].read(); };
+        const val = function (id) {
+            return fields[id].read();
+        };
         const szemely = {
             reg_tipus: regTipusRef.current,
             telj_nev: val("teljnev"),
@@ -429,7 +469,11 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
             loadingRef.current = false;
             setLoading(false);
             const h = res.data && res.data.hiba;
-            const stepOf = function (id) { return +Object.keys(STEP_FIELDS).find(function (k) { return STEP_FIELDS[k].indexOf(id) !== -1; }) || stepRef.current; };
+            const stepOf = function (id) {
+                return +Object.keys(STEP_FIELDS).find(function (k) {
+                    return STEP_FIELDS[k].indexOf(id) !== -1;
+                }) || stepRef.current;
+            };
             if (h === "foglalt_felhasznalonev") {
                 markTaken(szemely.f_nev);
                 goStep(stepOf("felhasznalonev"));
@@ -523,7 +567,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
             u.update(false);
             const p = fields.jelszo_be.input;
             if (canHover) {
-                later(function () { p.focus({ preventScroll: true }); }, 400);
+                later(function () {
+                    p.focus({ preventScroll: true });
+                }, 400);
             }
         }, reduceMotion ? 0 : 900);
     }
@@ -532,8 +578,12 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     const eyebrow = step === 1 || !regTipus
         ? "Csatlakozz a MASZEK-hez"
         : "Regisztráció " + (regTipus === "mester" ? "mesterként" : "felhasználóként");
-    const bursts1 = bursts.filter(function (b) { return b.type === "felhasznalo"; });
-    const bursts2 = bursts.filter(function (b) { return b.type === "mester"; });
+    const bursts1 = bursts.filter(function (b) {
+        return b.type === "felhasznalo";
+    });
+    const bursts2 = bursts.filter(function (b) {
+        return b.type === "mester";
+    });
 
     return (
         <div className={"form-view" + (active ? " is-active" : "")} id="view-register" data-view="register" inert={!active} aria-hidden={switched ? String(!active) : undefined}>
@@ -570,7 +620,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                     <form id="register-form" noValidate autoComplete="on" ref={formRef} onSubmit={onSubmit}>
                         <div className="steps" id="steps" ref={stepsRef}>
 
-                            <fieldset className={"step" + (step === 1 ? " is-active" : "") + (1 < step ? " is-before" : "")} data-step="1" inert={step !== 1} ref={(el) => { paneRefs.current[0] = el; }}>
+                            <fieldset className={"step" + (step === 1 ? " is-active" : "") + (1 < step ? " is-before" : "")} data-step="1" inert={step !== 1} ref={(el) => {
+                                paneRefs.current[0] = el;
+                            }}>
                                 <legend className="sr-only">Regisztráció típusa</legend>
                                 <div className={"types" + (typesShaking ? " shake" : "")} id="types" role="group" aria-label="Regisztráció típusa" ref={typesRef}>
                                     <TypeCard
@@ -624,7 +676,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                 </div>
                             </fieldset>
 
-                            <fieldset className={"step" + (step === 2 ? " is-active" : "") + (2 < step ? " is-before" : "")} data-step="2" inert={step !== 2} ref={(el) => { paneRefs.current[1] = el; }}>
+                            <fieldset className={"step" + (step === 2 ? " is-active" : "") + (2 < step ? " is-before" : "")} data-step="2" inert={step !== 2} ref={(el) => {
+                                paneRefs.current[1] = el;
+                            }}>
                                 <legend className="sr-only">Személyes adatok</legend>
                                 <div {...fTeljnev.wrapProps("")}>
                                     <label htmlFor="teljnev">Teljes név</label>
@@ -689,7 +743,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                 </div>
                             </fieldset>
 
-                            <fieldset className={"step" + (step === 3 ? " is-active" : "") + (3 < step ? " is-before" : "")} data-step="3" inert={step !== 3} ref={(el) => { paneRefs.current[2] = el; }}>
+                            <fieldset className={"step" + (step === 3 ? " is-active" : "") + (3 < step ? " is-before" : "")} data-step="3" inert={step !== 3} ref={(el) => {
+                                paneRefs.current[2] = el;
+                            }}>
                                 <legend className="sr-only">Elérhetőségek</legend>
                                 <div {...fEmail.wrapProps("")}>
                                     <label htmlFor="email">E-mail cím</label>
@@ -748,7 +804,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                 </div>
                             </fieldset>
 
-                            <fieldset className={"step" + (step === 4 ? " is-active" : "") + (4 < step ? " is-before" : "")} data-step="4" inert={step !== 4} ref={(el) => { paneRefs.current[3] = el; }}>
+                            <fieldset className={"step" + (step === 4 ? " is-active" : "") + (4 < step ? " is-before" : "")} data-step="4" inert={step !== 4} ref={(el) => {
+                                paneRefs.current[3] = el;
+                            }}>
                                 <legend className="sr-only">Fiók adatai</legend>
                                 <div {...fFnev.wrapProps("")}>
                                     <label htmlFor="felhasznalonev">Felhasználónév</label>
@@ -792,7 +850,9 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
                                                 }}
                                                 onBlur={() => {
                                                     fJelszo.onBlur();
-                                                    pwCloseTimer.current = setTimeout(function () { setPwOpen(false); }, 160);
+                                                    pwCloseTimer.current = setTimeout(function () {
+                                                        setPwOpen(false);
+                                                    }, 160);
                                                 }}
                                             />
                                             <Eye id="jelszo" eye={eyePw} />

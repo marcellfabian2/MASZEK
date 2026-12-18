@@ -1,4 +1,3 @@
-import React from "react;"
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useApp } from "./store.jsx";
 import { Avatar, Icon, useCountUp } from "./ui.jsx";

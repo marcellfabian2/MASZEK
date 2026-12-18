@@ -10,7 +10,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { goClick } from "../../shared/transition.js";
 import { useField, useShake, fields, wait, reduceMotion, canHover } from "./fields.jsx";
 import { Eye, usePasswordToggle } from "./Eye.jsx";
-import { findUser, loadUsers, saveUsers } from "./storage.js";
+import { api, markTaken } from "./storage.js";
 import {
     checkFullName, checkBirth, checkPhone, checkEmail, checkAddress, checkUsername, checkPassword,
     nameFormat, phoneFormat, emailFormat, addressFormat, noSpaceFormat, noteFormat,
@@ -405,17 +405,7 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
     async function submitRegistration() {
         loadingRef.current = true;
         setLoading(true);
-        await wait(1000);
-
         const val = function (id) { return fields[id].read(); };
-        if (findUser(val("felhasznalonev"))) {
-            loadingRef.current = false;
-            setLoading(false);
-            fields.felhasznalonev.update(true);
-            fields.felhasznalonev.shake();
-            return;
-        }
-
         const szemely = {
             reg_tipus: regTipusRef.current,
             telj_nev: val("teljnev"),
@@ -425,12 +415,35 @@ export default function RegisterForm({ active, switched, setMode, toast, setShel
             telszam: val("tel"),
             lakcim: val("lakcim"),
             megjegyzes: val("megjegyzes"),
-            f_nev: val("felhasznalonev"),
-            jelszo: val("jelszo")
+            f_nev: val("felhasznalonev")
         };
-        const users = loadUsers().slice();
-        users.push(szemely);
-        saveUsers(users);
+        //A fiók létrehozása a szerveren (API); foglalt felhasználónév / e-mail esetén visszalépünk a hibás mezőhöz
+        const t0 = Date.now();
+        const res = await api("/api/auth/register", {
+            tipus: szemely.reg_tipus, teljesNev: szemely.telj_nev, email: szemely.email, szulDatum: szemely.szul_datum,
+            telszam: szemely.telszam, lakcim: szemely.lakcim, megjegyzes: szemely.megjegyzes,
+            fNev: szemely.f_nev, jelszo: val("jelszo")
+        });
+        await wait(Math.max(0, 900 - (Date.now() - t0)));
+        if (!res.ok) {
+            loadingRef.current = false;
+            setLoading(false);
+            const h = res.data && res.data.hiba;
+            const stepOf = function (id) { return +Object.keys(STEP_FIELDS).find(function (k) { return STEP_FIELDS[k].indexOf(id) !== -1; }) || stepRef.current; };
+            if (h === "foglalt_felhasznalonev") {
+                markTaken(szemely.f_nev);
+                goStep(stepOf("felhasznalonev"));
+                fields.felhasznalonev.update(true);
+                fields.felhasznalonev.shake();
+            } else if (h === "foglalt_email") {
+                goStep(stepOf("email"));
+                fields.email.paint("invalid", res.data.uzenet);
+                fields.email.shake();
+            } else {
+                toast((res.data && res.data.uzenet) || "A regisztráció nem sikerült. Próbáld újra később.", {});
+            }
+            return;
+        }
 
         setLeaving(true);
         await wait(450);

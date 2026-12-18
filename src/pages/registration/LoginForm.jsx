@@ -4,11 +4,8 @@ import React from "react";
 import { useRef, useState } from "react";
 import { goClick } from "../../shared/transition.js";
 import { useField, useShake, fields, wait } from "./fields.jsx";
-import { findUser } from "./storage.js";
+import { api, APP_URL, TOKEN_KEY } from "./storage.js";
 import { Eye, usePasswordToggle } from "./Eye.jsx";
-
-//Hová lépjen sikeres belépés után (üres = főoldal)
-const REDIRECT_URL = "";
 
 export default function LoginForm({ active, switched, setMode }) {
     const alertRef = useRef(null);
@@ -42,16 +39,20 @@ export default function LoginForm({ active, switched, setMode }) {
     //A jelszó láthatóságát váltó szemecske
     const eye = usePasswordToggle(lPass);
 
-    async function finishLogin() {
-        setBtn((b) => ({ ...b, done: true }));
-        await wait(1100);
-        if (!REDIRECT_URL) {
+    //Sikeres belépés: a token mentése, majd átlépés a felhasználói felületre (mesternél egyelőre csak üzenet)
+    async function finishLogin(user) {
+        try { localStorage.setItem(TOKEN_KEY, user.token); localStorage.setItem("maszek_tipus", user.tipus); } catch (e) {}
+        if (user.tipus === "mester") {
+            setBtn((b) => ({ ...b, loading: false }));
+            showAlert("Üdv, " + user.nev + "! A mesterfiókod aktív, a mester felület hamarosan elérhető lesz.");
             return;
         }
+        setBtn((b) => ({ ...b, loading: false, done: true }));
+        await wait(1100);
         if (window.maszekGo) {
-            window.maszekGo(REDIRECT_URL);
+            window.maszekGo(APP_URL);
         } else {
-            window.location.href = REDIRECT_URL;
+            window.location.href = APP_URL;
         }
     }
 
@@ -79,13 +80,20 @@ export default function LoginForm({ active, switched, setMode }) {
         }
 
         setBtn((b) => ({ ...b, loading: true }));
-        await wait(800);
-        //Felhasználó keresése: ha nincs ilyen, ajánljuk a regisztrációt; ha rossz a jelszó, hiba
+        //Belépés az API-n át: a szerver ellenőrzi a felhasználónevet és a jelszót
         const name = lUser.read();
-        const user = findUser(name);
+        const t0 = Date.now();
+        const res = await api("/api/auth/login", { azonosito: name, jelszo: lPass.read() });
+        await wait(Math.max(0, 700 - (Date.now() - t0)));
+
+        if (res.ok) {
+            finishLogin(res.data);
+            return;
+        }
         setBtn((b) => ({ ...b, loading: false }));
 
-        if (!user) {
+        const h = res.data && res.data.hiba;
+        if (h === "nincs_fiok") {
             lUser.paint("invalid", "Ilyen felhasználónév nem található.");
             lUser.shake();
             showAlert("Ehhez a névhez még nincs fiók. Új vagy nálunk?", {
@@ -102,16 +110,14 @@ export default function LoginForm({ active, switched, setMode }) {
                 }
             });
             lUser.input.focus();
-            return;
-        }
-        if (user.jelszo !== lPass.read()) {
+        } else if (h === "rossz_jelszo") {
             lPass.paint("invalid", "Hibás jelszó. Próbáld újra!");
             lPass.shake();
             showAlert("A megadott jelszó nem egyezik a fiókodéval.");
             lPass.input.select();
-            return;
+        } else {
+            showAlert((res.data && res.data.uzenet) || "A belépés nem sikerült. Próbáld újra később.");
         }
-        finishLogin();
     }
 
     return (

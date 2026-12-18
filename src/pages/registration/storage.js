@@ -1,22 +1,21 @@
-//A regisztrált felhasználók tárolása a böngészőben (localStorage, "maszek_felhasznalok")
-//Ha a localStorage nem elérhető (pl. privát mód), memóriában tartja őket az oldal bezárásáig
-const STORAGE_KEY = "maszek_felhasznalok";
+//A fiókok a szerveren (adatbázisban) élnek, az API-n keresztül érhetők el. Az API címe a public/assets/script/api-config.js fájlban állítható.
+export const API = String(window.MASZEK_API_URL || "http://localhost:5080").replace(/\/+$/, "");
+export const TOKEN_KEY = "maszek_token";
+export const APP_URL = "app/index.html";
 
-let memoryUsers = [];
-//Betölti a felhasználók listáját (hiba esetén a memóriabeli listát adja)
-export function loadUsers() {
+//A szerver által már foglaltnak jelzett felhasználónevek (a regisztrációnál a foglaltság jelzéséhez)
+const takenNames = new Set();
+export function markTaken(name) { takenNames.add(String(name).trim().toLowerCase()); }
+export function findUser(name) { return takenNames.has(String(name).trim().toLowerCase()); }
+
+//POST kérés az API-nak; hálózati hiba esetén is egységes választ ad ({ ok, status, data })
+export async function api(path, body) {
     try {
-        const list = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        return Array.isArray(list) ? list : memoryUsers;
-    } catch (e) { return memoryUsers; }
-}
-//Elmenti a listát
-export function saveUsers(list) {
-    memoryUsers = list;
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
-}
-//Felhasználó keresése felhasználónév alapján (kis/nagybetű és szóköz nem számít)
-export function findUser(name) {
-    const n = String(name).trim().toLowerCase();
-    return loadUsers().find(function (u) { return String(u.f_nev || "").toLowerCase() === n; });
+        const r = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        let data = {};
+        try { data = await r.json(); } catch (e) { data = {}; }
+        return { ok: r.ok, status: r.status, data: data };
+    } catch (e) {
+        return { ok: false, status: 0, data: { hiba: "halozat", uzenet: "A szerver jelenleg nem érhető el. Kérjük, próbáld újra egy kicsit később." } };
+    }
 }

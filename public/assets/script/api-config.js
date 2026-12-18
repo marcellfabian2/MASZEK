@@ -1,0 +1,1 @@
+window.MASZEK_API_URL = 'http://localhost:5080';
